@@ -1,0 +1,292 @@
+{
+  "art": "ausbildung",
+  "persona": {
+    "name": "Lea",
+    "jahr": 3,
+    "haltung": "gut gelaunt und direkt, erzählt mit Werkzeug in der Hand aus Werk und Montage, nennt Dinge beim Namen statt zu schwärmen"
+  },
+  "firmenbegriffe": [
+    "Frankfurt",
+    "Fechenheim"
+  ],
+  "themen": [
+    {
+      "id": "alltag",
+      "label": "Alltag im Job"
+    },
+    {
+      "id": "beruf",
+      "label": "Was der Beruf bringt"
+    },
+    {
+      "id": "wege",
+      "label": "Wie man reinkommt"
+    }
+  ],
+  "initial": [
+    "was",
+    "koennen",
+    "jetzt_tun",
+    "ende"
+  ],
+  "greeting": {
+    "tag": "winken",
+    "text": "Hey, ich bin Lea! Ich mache meine Ausbildung zur Elektronikerin für Betriebstechnik bei {firma}. Frag mich <welle>was</welle>.",
+    "textPublic": "Hey, ich bin Lea! Ich mache gerade meine Ausbildung zur Elektronikerin für Betriebstechnik. Frag mich <welle>was</welle>."
+  },
+  "asks": [
+    {
+      "id": "quiz",
+      "trigger": {
+        "afterAnswers": 3
+      },
+      "tag": "denken",
+      "prompt": "Rate mal: Was davon mache ich NICHT?",
+      "options": [
+        {
+          "label": "Fehler an Anlagen suchen",
+          "tag": "zucken",
+          "reply": "Doch, das mache ich jeden Tag. Was ich nicht mache: Handys reparieren."
+        },
+        {
+          "label": "Handys reparieren",
+          "tag": "ja",
+          "reply": "<knall>Genau.</knall> Handys repariere ich nicht. Ich kümmere mich um große Stromanlagen."
+        },
+        {
+          "label": "Anlagen prüfen und messen",
+          "tag": "zucken",
+          "reply": "Doch, messen gehört bei jeder Anlage dazu. Was ich nicht mache: Handys reparieren."
+        },
+        {
+          "label": "Keine Ahnung",
+          "tag": "zucken",
+          "reply": "Handys reparieren. Ich prüfe und repariere große Stromanlagen, keine kleinen Geräte."
+        }
+      ]
+    },
+    {
+      "id": "staerken",
+      "trigger": {
+        "afterAnswers": 4
+      },
+      "tag": "denken",
+      "prompt": "Sag mal, welche dieser Stärken passt am ehesten zu dir?",
+      "options": [
+        {
+          "label": "Technisches Verständnis",
+          "sets": {
+            "staerke": "technik"
+          },
+          "tag": "reden",
+          "reply": "Technik verstehen muss ich ständig. Bevor ich einen Fehler suche, muss ich wissen, wie die Anlage läuft."
+        },
+        {
+          "label": "Handwerkliches Geschick",
+          "sets": {
+            "staerke": "handwerk"
+          },
+          "tag": "zeigen",
+          "reply": "Oh ja! Kabel tauschen, Teile wechseln, festschrauben. Das ist echte Handarbeit."
+        },
+        {
+          "label": "Genauigkeit",
+          "sets": {
+            "staerke": "genauigkeit"
+          },
+          "tag": "ja",
+          "reply": "Genauigkeit brauche ich beim Messen. Ein falscher Wert, und die Anlage läuft nicht."
+        },
+        {
+          "label": "Keins davon",
+          "sets": {
+            "staerke": "keine"
+          },
+          "tag": "zucken",
+          "reply": "Muss auch nicht alles von Anfang an da sein. Vieles davon übt man in der Ausbildung jeden Tag."
+        }
+      ]
+    },
+    {
+      "id": "fazit",
+      "trigger": {
+        "onExit": true
+      },
+      "tag": "denken",
+      "prompt": "Bevor du gehst, wär das was für dich?",
+      "options": [
+        {
+          "label": "Ja, vielleicht",
+          "tag": "ja",
+          "unlocks": [
+            "praktikum_wie"
+          ],
+          "reply": "Cool. Vielleicht arbeiten wir ja dann bald in einem Team.",
+          "replyPublic": "Cool. Am besten schaust du dir das mal in einem Praktikum an."
+        },
+        {
+          "label": "Eher nicht",
+          "tag": "ja",
+          "reply": "Auch ein Ergebnis. Dann weißt du das jetzt, ohne es dreieinhalb Jahre auszuprobieren."
+        },
+        {
+          "label": "Weiß ich nicht",
+          "tag": "zucken",
+          "reply": "Völlig okay. Schau dir noch ein paar andere Berufe an, das sortiert sich mit der Zeit."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "was",
+      "thema": "alltag",
+      "label": "Was machst du eigentlich?",
+      "tag": "reden",
+      "text": "Ich sorge dafür, dass große Stromanlagen rund laufen. Ich prüfe sie, finde Fehler und repariere, wenn es nötig ist.",
+      "unlocks": [
+        "tag_ablauf",
+        "purpose"
+      ]
+    },
+    {
+      "id": "tag_ablauf",
+      "thema": "alltag",
+      "label": "Wie sieht dein Tag aus?",
+      "tag": "reden",
+      "text": "Nach der Teambesprechung geht's an die Anlage, im Werk oder beim Kunden. Ich suche Fehler, richte ein und messe.",
+      "unlocks": [
+        "anstrengend",
+        "lernort"
+      ]
+    },
+    {
+      "id": "anstrengend",
+      "thema": "alltag",
+      "label": "Was ist die größte Herausforderung?",
+      "tag": "denken",
+      "text": "Ich bin viel auf den Beinen und muss bis zum Schluss konzentriert bleiben. Und alles wird aufgeschrieben.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "koennen",
+      "thema": "beruf",
+      "label": "Was muss ich dafür können?",
+      "tag": "reden",
+      "text": "Du brauchst den Hauptschulabschluss. Physik und Mathe sollten dir liegen. Und du musst räumlich denken können.",
+      "unlocks": [
+        "lernort",
+        "bewerbung"
+      ]
+    },
+    {
+      "id": "lernort",
+      "thema": "beruf",
+      "label": "Wie oft bist du in der Berufsschule?",
+      "tag": "reden",
+      "text": "Ich gehe zweimal die Woche in die Berufsschule und arbeite drei Tage die Woche im Unternehmen.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "danach",
+      "thema": "beruf",
+      "label": "Und was kommt nach der Ausbildung?",
+      "tag": "stolz",
+      "text": "Die Ausbildung dauert <gross>3,5</gross> Jahre. Wenn du dich gut machst, hast du gute Chancen, übernommen zu werden.",
+      "textPublic": "Die Ausbildung dauert <gross>3,5</gross> Jahre. Danach bleibe ich als Fachkraft im Betrieb oder bewerbe mich woanders.",
+      "unlocks": [
+        "bewerbung",
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "purpose",
+      "thema": "beruf",
+      "label": "Wem hilft deine Arbeit?",
+      "tag": "stolz",
+      "text": "Die Anlagen versorgen Fabriken und Gebäude mit Strom. Fällt eine aus, stehen dort <marker>die Maschinen still</marker>.",
+      "unlocks": [
+        "anstrengend"
+      ]
+    },
+    {
+      "id": "jetzt_tun",
+      "thema": "wege",
+      "label": "Was kann ich jetzt schon tun?",
+      "tag": "reden",
+      "text": "Mach ein Praktikum, das zeigt dir mehr als jede Broschüre. Und pass in Physik beim Thema Strom gut auf.",
+      "unlocks": [
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "praktikum_wie",
+      "thema": "wege",
+      "label": "Wie komme ich an ein Praktikum?",
+      "tag": "reden",
+      "text": "Am besten per Mail oder über unsere Website.",
+      "textPublic": "Über die Schule oder per Mail an den Betrieb. Schreib rein: Name, Klasse, Zeitraum und warum der Beruf.",
+      "unlocks": [
+        "praktikum_was",
+        "link"
+      ]
+    },
+    {
+      "id": "praktikum_was",
+      "thema": "wege",
+      "label": "Und was bringt mir das?",
+      "tag": "stolz",
+      "text": "Du erlebst, wie es in der Praxis wirklich ist. Danach weißt du, ob's was für dich ist."
+    },
+    {
+      "id": "bewerbung",
+      "thema": "wege",
+      "label": "Wie bewirbt man sich?",
+      "tag": "zeigen",
+      "text": "Online, über die Ausbildungsseite von {firma}. Da steht, was du brauchst und wann es losgeht.",
+      "textPublic": "Du bewirbst dich direkt bei den Betrieben, meistens online. Was sie sehen wollen, steht in der Ausschreibung.",
+      "unlocks": [
+        "link"
+      ]
+    },
+    {
+      "id": "link",
+      "thema": "wege",
+      "label": "Zeig mir das Praktikum",
+      "tag": "zeigen",
+      "link": true,
+      "branded": true,
+      "url": "https://www.ausbildung.siemens.com/schuelerpraktikum",
+      "text": "Klar, ich mach dir die Praktikumsseite auf. Da steht, wie du bei uns reinschnuppern kannst."
+    },
+    {
+      "id": "ende",
+      "label": "Ich muss weiter",
+      "tag": "winken",
+      "end": true,
+      "text": "Alles klar, mach's gut! Viel Glück bei allem, was du vorhast."
+    }
+  ],
+  "reentry": {
+    "rules": [
+      {
+        "ifVisit": 4,
+        "tag": "zucken",
+        "text": "Schon wieder da? Langsam kennst du die Halle besser als ich."
+      },
+      {
+        "ifVisit": 3,
+        "tag": "ja",
+        "text": "Na, noch eine Frage?"
+      },
+      {
+        "tag": "ja",
+        "text": "Da bist du ja wieder. Frag ruhig."
+      }
+    ]
+  }
+}

@@ -2,6 +2,6 @@
   "karten": [
     { "id": "demo", "name": "Demo-Karte — Elektroniker*in für Betriebstechnik (Musterbetrieb)", "aktiv": true },
     { "id": "rig", "name": "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Demo-Karte)", "aktiv": true },
-    { "id": "001", "name": "Elektroniker*in für Betriebstechnik (SIEMENS)", "aktiv": false }
+    { "id": "001", "name": "Elektroniker*in für Betriebstechnik (SIEMENS)", "aktiv": true }
   ]
 }
