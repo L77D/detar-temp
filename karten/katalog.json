@@ -1,5 +1,6 @@
 {
   "karten": [
-    { "id": "demo", "name": "Demo-Karte — Elektroniker*in für Betriebstechnik (Musterbetrieb)", "aktiv": true }
+    { "id": "demo", "name": "Demo-Karte — Elektroniker*in für Betriebstechnik (Musterbetrieb)", "aktiv": true },
+    { "id": "rig", "name": "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Demo-Karte)", "aktiv": true }
   ]
 }
