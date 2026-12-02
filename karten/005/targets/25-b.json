@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/25-b_luminance.png",
+  "metadata": null,
+  "name": "25-b",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 47,
+    "width": 1488,
+    "height": 1984,
+    "isRotated": false,
+    "originalWidth": 1488,
+    "originalHeight": 2078
+  },
+  "resources": {
+    "originalImage": "25-b_original.png",
+    "croppedImage": "25-b_cropped.png",
+    "thumbnailImage": "25-b_thumbnail.png",
+    "luminanceImage": "25-b_luminance.png"
+  },
+  "created": 1796219767939,
+  "updated": 1796219767940
+}
