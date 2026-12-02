@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/2f-b_luminance.png",
+  "metadata": null,
+  "name": "2f-b",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 48,
+    "width": 1488,
+    "height": 1984,
+    "isRotated": false,
+    "originalWidth": 1488,
+    "originalHeight": 2079
+  },
+  "resources": {
+    "originalImage": "2f-b_original.png",
+    "croppedImage": "2f-b_cropped.png",
+    "thumbnailImage": "2f-b_thumbnail.png",
+    "luminanceImage": "2f-b_luminance.png"
+  },
+  "created": 1796219605979,
+  "updated": 1796219605979
+}
