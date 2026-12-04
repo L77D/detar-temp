@@ -53,7 +53,7 @@ const log = (...a) => { if (DEV_LOG) console.log(...a); };
 // Kontext für die Module (gefüllt in boot()): Karte (Content) kommt seit
 // Build 63 aus karten/<id>/daten.json + dialog.json (js/kartenLader.js,
 // ?k=<id>) — bis Build 62 statischer Import einer Kartendatei. `design` =
-// gewähltes Kartenbild fürs Tracking (?design). `gyro` wird in der START-Geste
+// gewähltes Kartenbild fürs Tracking (?d). `gyro` wird in der START-Geste
 // angelegt (iOS-Permission). Dev-Module werden NUR mit ihrem URL-Flag geladen
 // (kein Byte davon im Normalfall): ?debug → debugOverlay.js · ?stats →
 // statsOverlay.js · ?dev → devPanel.js · ?dev/?timeline → timeline.js
@@ -92,7 +92,7 @@ async function boot() {
   // kein WASM → Hinweis-Bildschirm statt Fehler nach dem Klick; Button bleibt
   // aus. Test: ?preflight=inapp|nocam|insecure|nowasm|nowebp (s. js/preflight.js).
   const blocked = await preflight(params.get("preflight"));
-  // Karte laden (?k=<id> gegen karten/katalog.json, Design per ?design=<id>).
+  // Karte laden (?k=<id> gegen karten/katalog.json, Design per ?d=<id>).
   // Unbekannte Karte/Design: Hinweis in der Fehlerzeile des Splash, Button
   // bleibt aus — statt einer leeren Seite nach dem Klick (Target-404).
   const resolved = await ladeKarte(params);
