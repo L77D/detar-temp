@@ -9,7 +9,7 @@
   "vorschau": "vorschau.jpg",
   "figur": "figur/figur.json",
   "designs": [
-    { "id": "2f-s", "fassung": "firma", "name": "Karte 001, Variante S (Logo und Nummer), Druck v1 2026-12", "target": "targets/2f-s.json", "breiteMm": 63 },
+    { "id": "2f-s", "fassung": "schule", "name": "Karte 001, Variante S (Logo und Nummer), Druck v1 2026-12", "target": "targets/2f-s.json", "breiteMm": 63 },
     { "id": "2f-b", "fassung": "firma", "name": "Karte 001, Variante B (Logo, ohne Nummer), Druck v1 2026-12", "target": "targets/2f-b.json", "breiteMm": 63 },
     { "id": "2f-p", "fassung": "public", "name": "Karte 001, Variante P (ohne Logo), Druck v1 2026-12", "target": "targets/2f-p.json", "breiteMm": 63 },
     { "id": "p05", "fassung": "firma", "name": "Testdruck P05 (Motiv der Karte 000 aus v2tracker)", "target": "targets/p05.json", "breiteMm": 63 }
