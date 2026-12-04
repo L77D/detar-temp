@@ -1,0 +1,288 @@
+{
+  "art": "dual",
+  "persona": {
+    "name": "Simon",
+    "jahr": 3
+  },
+  "firmenbegriffe": [],
+  "themen": [
+    {
+      "id": "alltag",
+      "label": "Alltag im Job"
+    },
+    {
+      "id": "beruf",
+      "label": "Was der Beruf bringt"
+    },
+    {
+      "id": "wege",
+      "label": "Wie man reinkommt"
+    }
+  ],
+  "initial": [
+    "was",
+    "koennen",
+    "jetzt_tun",
+    "ende"
+  ],
+  "greeting": {
+    "tag": "winken",
+    "text": "Hi, ich bin Simon! Ich mache das duale Studium Elektro- und Informationstechnik bei {firma}. Frag mich <welle>was</welle>.",
+    "textPublic": "Hi, ich bin Simon! Ich mache ein duales Studium in Elektro- und Informationstechnik. Frag mich <welle>was</welle>."
+  },
+  "asks": [
+    {
+      "id": "quiz",
+      "trigger": {
+        "afterAnswers": 3
+      },
+      "tag": "denken",
+      "prompt": "Rate mal: Was davon mache ich NICHT?",
+      "options": [
+        {
+          "label": "Maschinen programmieren",
+          "tag": "zucken",
+          "reply": "Doch, programmieren gehört fast jeden Tag dazu. Was ich nicht mache: Schaltschränke verdrahten."
+        },
+        {
+          "label": "Schaltschränke verdrahten",
+          "tag": "ja",
+          "reply": "<knall>Genau.</knall> Verdrahten machen andere. Ich sorge dafür, dass die Anlagen klug zusammenarbeiten."
+        },
+        {
+          "label": "Prototypen testen",
+          "tag": "zucken",
+          "reply": "Doch, Prototypen baue ich auf, teste und messe sie. Was ich nicht mache: Schaltschränke verdrahten."
+        },
+        {
+          "label": "Keine Ahnung",
+          "tag": "zucken",
+          "reply": "Schaltschränke verdrahten. Ich vernetze und programmiere Anlagen, die Kabel machen andere."
+        }
+      ]
+    },
+    {
+      "id": "staerken",
+      "trigger": {
+        "afterAnswers": 4
+      },
+      "tag": "denken",
+      "prompt": "Sag mal, welche dieser Stärken passt am ehesten zu dir?",
+      "options": [
+        {
+          "label": "Technisches Verständnis",
+          "sets": {
+            "staerke": "technik"
+          },
+          "tag": "reden",
+          "reply": "Brauche ich ständig. Bevor ich eine Anlage programmiere, muss ich verstehen, wie sie funktioniert."
+        },
+        {
+          "label": "Mathematisches Denken",
+          "sets": {
+            "staerke": "mathe"
+          },
+          "tag": "zeigen",
+          "reply": "Mathe steckt in jedem Programm. An der Hochschule rechne ich viel, im Betrieb wird's dann echt."
+        },
+        {
+          "label": "Analytisches Denken",
+          "sets": {
+            "staerke": "analytik"
+          },
+          "tag": "ja",
+          "reply": "Das hilft bei der Fehlersuche. Läuft eine Anlage nicht, gehe ich Schritt für Schritt alles durch."
+        },
+        {
+          "label": "Keins davon",
+          "sets": {
+            "staerke": "keine"
+          },
+          "tag": "zucken",
+          "reply": "Muss auch nicht alles von Anfang an da sein. Vieles davon übt man im Studium jeden Tag."
+        }
+      ]
+    },
+    {
+      "id": "fazit",
+      "trigger": {
+        "onExit": true
+      },
+      "tag": "denken",
+      "prompt": "Bevor du gehst, wär das was für dich?",
+      "options": [
+        {
+          "label": "Ja, vielleicht",
+          "tag": "ja",
+          "unlocks": [
+            "praktikum_wie"
+          ],
+          "reply": "Cool. Vielleicht arbeiten wir ja dann bald in einem Team.",
+          "replyPublic": "Cool. Am besten schaust du dir das mal in einem Praktikum an."
+        },
+        {
+          "label": "Eher nicht",
+          "tag": "ja",
+          "reply": "Auch ein Ergebnis. Dann weißt du das jetzt, ohne es vier Jahre auszuprobieren."
+        },
+        {
+          "label": "Weiß ich nicht",
+          "tag": "zucken",
+          "reply": "Völlig okay. Schau dir noch ein paar andere Berufe an, das sortiert sich mit der Zeit."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "was",
+      "label": "Was machst du eigentlich?",
+      "thema": "alltag",
+      "tag": "reden",
+      "text": "Ich programmiere Maschinen in Fabriken. Zum Beispiel einen Roboterarm, der Teile greift und weiterreicht.",
+      "unlocks": [
+        "tag_ablauf",
+        "purpose"
+      ]
+    },
+    {
+      "id": "tag_ablauf",
+      "label": "Wie sieht dein Tag aus?",
+      "thema": "alltag",
+      "tag": "reden",
+      "text": "Morgens programmiere ich am Laptop. Nachmittags teste ich das Programm am Roboter, bis alles läuft.",
+      "unlocks": [
+        "anstrengend",
+        "lernort"
+      ]
+    },
+    {
+      "id": "anstrengend",
+      "label": "Was ist die größte Herausforderung?",
+      "thema": "alltag",
+      "tag": "denken",
+      "text": "Zwei Welten parallel: Klausuren an der Hochschule und Projekte im Betrieb. Da bleibt wenig Leerlauf.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "koennen",
+      "label": "Was muss ich dafür können?",
+      "thema": "beruf",
+      "tag": "reden",
+      "text": "Du brauchst mindestens die Fachhochschulreife. Mathe und Physik sollten dir liegen, Computer dich begeistern.",
+      "unlocks": [
+        "lernort",
+        "bewerbung"
+      ]
+    },
+    {
+      "id": "lernort",
+      "label": "Wie oft bist du an der Hochschule?",
+      "thema": "beruf",
+      "tag": "reden",
+      "text": "Ich bin abwechselnd ein paar Monate an der Hochschule und ein paar Monate im Betrieb.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "danach",
+      "label": "Und was kommt nach dem Studium?",
+      "thema": "beruf",
+      "tag": "stolz",
+      "text": "Das Studium dauert <gross>4</gross> Jahre. Danach habe ich den Bachelor und gute Chancen, übernommen zu werden.",
+      "unlocks": [
+        "bewerbung",
+        "praktikum_wie"
+      ],
+      "textPublic": "Das Studium dauert <gross>4</gross> Jahre. Danach habe ich den Bachelor und bleibe im Betrieb oder wechsle."
+    },
+    {
+      "id": "purpose",
+      "label": "Wem hilft deine Arbeit?",
+      "thema": "beruf",
+      "tag": "stolz",
+      "text": "Fabriken brauchen weniger Strom, Gebäude regeln sich selbst. Das hilft am Ende auch <marker>dem Klima</marker>.",
+      "unlocks": [
+        "anstrengend"
+      ]
+    },
+    {
+      "id": "jetzt_tun",
+      "label": "Was kann ich jetzt schon tun?",
+      "thema": "wege",
+      "tag": "reden",
+      "text": "Mach ein Praktikum, da siehst du echte Anlagen. Und probier zu Hause mal ein bisschen Programmieren aus.",
+      "unlocks": [
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "praktikum_wie",
+      "label": "Wie komme ich an ein Praktikum?",
+      "thema": "wege",
+      "tag": "reden",
+      "text": "Am besten über unsere Website. Da gibt's Schülerpraktika für ein bis zwei Wochen.",
+      "unlocks": [
+        "praktikum_was",
+        "link"
+      ],
+      "textPublic": "Über die Schule oder per Mail an den Betrieb. Schreib rein: Name, Klasse, Zeitraum und warum der Beruf."
+    },
+    {
+      "id": "praktikum_was",
+      "label": "Und was bringt mir das?",
+      "thema": "wege",
+      "tag": "stolz",
+      "text": "Du siehst, wie Ingenieur*innen wirklich arbeiten. Danach weißt du, ob's was für dich ist."
+    },
+    {
+      "id": "bewerbung",
+      "label": "Wie bewirbt man sich?",
+      "thema": "wege",
+      "tag": "zeigen",
+      "text": "Nur online, über die Karriereseite von {firma}. Da steht, was du brauchst und wann es losgeht.",
+      "unlocks": [
+        "link"
+      ],
+      "textPublic": "Du bewirbst dich direkt bei den Betrieben, meistens online. Was sie sehen wollen, steht in der Ausschreibung."
+    },
+    {
+      "id": "link",
+      "label": "Zeig mir das Praktikum",
+      "thema": "wege",
+      "tag": "zeigen",
+      "text": "Klar, ich mach dir die Praktikumsseite auf. Da steht, wie du bei uns reinschnuppern kannst.",
+      "link": true,
+      "branded": true,
+      "url": "https://www.ausbildung.siemens.com/schuelerpraktikum"
+    },
+    {
+      "id": "ende",
+      "label": "Ich muss weiter",
+      "tag": "winken",
+      "text": "Alles klar, mach's gut! Viel Glück bei allem, was du vorhast.",
+      "end": true
+    }
+  ],
+  "reentry": {
+    "rules": [
+      {
+        "ifVisit": 4,
+        "tag": "zucken",
+        "text": "Schon wieder da? Langsam kennst du dich hier besser aus als ich."
+      },
+      {
+        "ifVisit": 3,
+        "tag": "ja",
+        "text": "Na, noch eine Frage?"
+      },
+      {
+        "tag": "ja",
+        "text": "Da bist du ja wieder. Frag ruhig."
+      }
+    ]
+  }
+}
