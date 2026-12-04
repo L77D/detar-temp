@@ -9,7 +9,7 @@
   "vorschau": "vorschau.jpg",
   "figur": "figur/figur.json",
   "designs": [
-    { "id": "25-s", "fassung": "firma", "name": "Karte 005, Variante S (Logo und Nummer), Druck v1 2026-12", "target": "targets/25-s.json", "breiteMm": 63 },
+    { "id": "25-s", "fassung": "schule", "name": "Karte 005, Variante S (Logo und Nummer), Druck v1 2026-12", "target": "targets/25-s.json", "breiteMm": 63 },
     { "id": "25-b", "fassung": "firma", "name": "Karte 005, Variante B (Logo, ohne Nummer), Druck v1 2026-12", "target": "targets/25-b.json", "breiteMm": 63 },
     { "id": "25-p", "fassung": "public", "name": "Karte 005, Variante P (ohne Logo), Druck v1 2026-12", "target": "targets/25-p.json", "breiteMm": 63 }
   ]
