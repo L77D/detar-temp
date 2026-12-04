@@ -6,7 +6,7 @@
   <title>DETAR — Kartendesigns</title>
   <!-- Übersicht der Kartendesigns (2026-09-15; seit Build 63 aus karten/katalog.json
        + karten/<id>/daten.json → designs): zeigt je Karte × Design Name, Link und
-       QR-Code auf index.html?k=<karte>[&design=<design>], damit
+       QR-Code auf index.html?k=<karte>[&d=<design>], damit
        man am Handy zwischen Varianten springen kann. Die Links zeigen auf DIESEN
        Host (GitHub-Pages-Spiegel oder cloudflared-Tunnel) — so stimmen die
        QR-Codes auch beim lokalen Test. QR-Erzeugung liegt im Repo
@@ -32,7 +32,7 @@
 </head>
 <body>
   <h1>DETAR — Kartendesigns</h1>
-  <p class="sub">Quelle: <code>karten/katalog.json</code> + <code>karten/&lt;id&gt;/daten.json</code> (designs) · QR-Code scannen oder „Starten" tippen → App mit <code>?k=&lt;karte&gt;</code> (Firmenfassung) bzw. <code>?k=&lt;karte&gt;P</code> (Public-Fassung); <code>&amp;design=&lt;design&gt;</code> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld <code>qr</code>) zeigen den Link wie gedruckt, z. B. <code>?karte=p01</code>.</p>
+  <p class="sub">Quelle: <code>karten/katalog.json</code> + <code>karten/&lt;id&gt;/daten.json</code> (designs) · QR-Code scannen oder „Starten" tippen → App mit <code>?k=&lt;karte&gt;</code> (Firmenfassung) bzw. <code>?k=&lt;karte&gt;P</code> (Public-Fassung); <code>&amp;d=&lt;design&gt;</code> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld <code>qr</code>) zeigen den Link wie gedruckt, z. B. <code>?karte=p01</code>.</p>
   <p class="flags">
     Zusatz-Flags im Link:
     <label><input type="checkbox" id="fStats" checked /> <code>stats</code> (Diagnose)</label>
@@ -71,10 +71,10 @@
 
       function linkFor(k) {
         // Gedruckter QR-Code → dessen Query; sonst Standard-Design der Fassung
-        // → kein &design= im Link (kürzerer QR)
+        // → kein &d= im Link (kürzerer QR)
         var dq = druckQuery(k);
         var q = dq ? [dq] : ["k=" + encodeURIComponent(k.karte) + (k.public ? "P" : "")];
-        if (!dq && !k.erstes) q.push("design=" + encodeURIComponent(k.id));
+        if (!dq && !k.erstes) q.push("d=" + encodeURIComponent(k.id));
         q = q.concat(flags());
         return base + "?" + q.join("&");
       }
@@ -106,7 +106,7 @@
             "<h2></h2><p class='id'></p><canvas></canvas>" +
             "<p class='meta'></p><a class='start'>Starten</a><a class='url'></a>";
           el.querySelector("h2").textContent = k.name || k.id;
-          el.querySelector(".id").textContent = (druckQuery(k) ? "?" + druckQuery(k) + " (Druck)" : "?k=" + k.karte + (k.public ? "P" : "") + (k.erstes ? "" : "&design=" + k.id)) + " · " + (k.public ? "Public" : "Firma") + " · Design " + k.id +
+          el.querySelector(".id").textContent = (druckQuery(k) ? "?" + druckQuery(k) + " (Druck)" : "?k=" + k.karte + (k.public ? "P" : "") + (k.erstes ? "" : "&d=" + k.id)) + " · " + (k.public ? "Public" : "Firma") + " · Design " + k.id +
             (k.erstes ? " (Standard)" : "") + " · " + (k.target || "?") + " · " + (k.breiteMm || "?") + " mm";
           el.querySelector(".meta").textContent = k.notiz || "";
           var a = el.querySelector("a.start"); a.href = link;

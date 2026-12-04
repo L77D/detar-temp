@@ -14,7 +14,7 @@
    Seriennummern spielen im Code keine Rolle. Ohne ?k startet KEINE Karte
    (Michael 2026-10-08, Build 74) — main.js zeigt dann die Auffang-Seite;
    einzige Ausnahme ist der Lokal-Prototyp (Doppelklick, keine URL-Parameter),
-   der die erste aktive Karte des Katalogs nimmt (Firmenfassung). das Kartenbild per ?design=<id> (ohne = erstes Design
+   der die erste aktive Karte des Katalogs nimmt (Firmenfassung). das Kartenbild per ?d=<id> (alt: ?design=<id>; ohne = erstes Design
    der Karte). Pro Sitzung genau eine Karte und ein Target.
    Zweite Grammatik nur für die Testdrucke (Build 80): ?karte=<design> (z. B.
    ?karte=p01) — Karte und Fassung ergeben sich aus dem Design.
@@ -140,18 +140,19 @@ export async function ladeKarte(params) {
     figur = { ...roh.figur, posen: mapAbs(roh.figur.posen), kopf: abs(roh.figur.kopf), gesicht: mapAbs(roh.figur.gesicht) };
   }
 
-  // Design (Kartenbild fürs Tracking) wählen: ?design=<id> (Test) oder das
+  // Design (Kartenbild fürs Tracking) wählen: ?d=<id> (Test; 2026-12-04,
+  // Michael: kürzer, ?design=<id> gilt weiter für alte Links) oder das
   // erste Design der Fassung ("fassung": "firma" | "public", fehlt = "firma");
   // hat die Karte kein Public-Design, gilt das erste Design.
   const designs = Array.isArray(roh.designs) ? roh.designs : [];
   const designIds = designs.map((d) => d.id);
   const fassung = publicMode ? "public" : "firma";
   const passend = designs.find((x) => (x.fassung || "firma") === fassung) || designs[0];
-  const designId = params.get("design") || druckDesign || passend?.id;
+  const designId = params.get("d") || params.get("design") || druckDesign || passend?.id;
   const d = designs.find((x) => x.id === designId);
   if (!d) {
     return { error: "Unbekanntes Design „" + designId + "“ der Karte „" + id + "“", ids: designIds,
-      hinweis: " (Parameter ?design, Liste: " + ordner.slice(2) + "daten.json)", beruf: roh.profession };
+      hinweis: " (Parameter ?d, Liste: " + ordner.slice(2) + "daten.json)", beruf: roh.profession };
   }
   const breite = Number(d.breiteMm);
   const design = {
