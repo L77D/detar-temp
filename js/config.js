@@ -136,6 +136,11 @@ export const CHOREO = {
                          // (2026-10-13, Build 104, Michael: Blase soll billboarden;
                          // Grenze, weil direkt von oben „oben" entartet). 0 = nur Yaw
                          // wie bis Build 103.
+  // Pop beim Posenwechsel (js/posenPop.js; Rig-Viewer E38, 2026-12-04 Michael): Squash &
+  // Stretch, wenn ein anderer Körper erscheint — in Summe höchstens 300 ms.
+  posenPopMs: 240,       // Dauer (wird auf 300 begrenzt)
+  posenPopAmp: 0.03,     // Stauchen im ersten Frame: 3 % flacher, ~2,4 % breiter
+  posenPopRedenFaktor: 0.5, // Wechsel reden ↔ reden2 (jede Rede-Zeile) ploppt schwächer
   jumpDurationSec: 0.45, // Figur-Tap: Parabel-Hüpfer zur Kartenmitte
   jumpHeight: 0.04,
   // Tap-Erkennung (js/tapInput.js, bis Build 86 main.js; bis Build 60 Literale): Entprellung pointerup +
@@ -177,6 +182,11 @@ export const SCENE = {
                      // Build 82: 0.4, Build 81: 0.68 = 80 % von 0.85; 2026-09-07: ~85 %) — Figur samt
                      // Sprechblase (rig.js) und Hüpf-Icon (activationFX.js); die
                      // Eck-Marker bleiben auf den Kartenecken, die sind Kartengeometrie.
+  figurGroesse: 1.15, // 2026-12-04 (Michael, Build 116): Figur 15 % größer — nur die Figur;
+                      // Sprechblase und Hüpf-Icon behalten ihre Größe (rig.js teilt die Blase
+                      // zurück). Lauffeld folgt der größeren Figur (idleWander liest FIGURE_HOME).
+  blaseHoeher: 0.10,  // 2026-12-04 (Michael, Build 116): Sprechblase um 10 % der Leinwandhöhe
+                      // höher (≈ 86 px bei 864), mehr Platz zwischen Blase und Kopf.
   headNodAxis: 0.25, // Höhe der Kopf-Nick-Achse ÜBER dem HeadPivot (≈ Kopfmitte)
   bgColor: "#9a9a9a", // nur Desktop-Testmodus (Debug-Overlays: NUR per ?debug, kein Key hier)
 };

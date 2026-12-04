@@ -69,9 +69,9 @@ export function buildRig(parent, figur, opts) {
   // y = 0.0624 − 0.4898 · 0.1276 ≈ 0 nur, wenn beide gleich skaliert werden.
   // 2026-10-12 (Build 97): bis Build 96 wurde nur die Scale verkleinert, die Höhe
   // blieb — bei figureScale 0.5 schwebte die Figur eine halbe Kartenbreite hoch.
-  const fs = SCENE.figureScale ?? 1;
-  FigureRoot.position.set(0, 0.06241394743147513 * fs, 0);
-  FigureRoot.scale.setScalar(0.12759215518606418 * fs); // Szenengröße s. SCENE.figureScale
+  const fs = SCENE.figureScale ?? 1, fg = SCENE.figurGroesse ?? 1; // fg: nur die Figur (Build 116)
+  FigureRoot.position.set(0, 0.06241394743147513 * fs * fg, 0);
+  FigureRoot.scale.setScalar(0.12759215518606418 * fs * fg); // Szenengröße s. SCENE.figureScale
   BeatRoot.add(FigureRoot);
 
   const BodyPivot = new THREE.Group();
@@ -113,8 +113,8 @@ export function buildRig(parent, figur, opts) {
   applyNodAxis(nodes);
 
   const BubbleRoot = new THREE.Group();
-  BubbleRoot.position.set(0, 0.6471286419944263, 0.01);
-  BubbleRoot.scale.setScalar(1.0569890223828002);
+  BubbleRoot.position.set(0, 0.6471286419944263 + (SCENE.blaseHoeher ?? 0), 0.01); // höher: Build 116
+  BubbleRoot.scale.setScalar(1.0569890223828002 / fg); // Blase behält ihre Größe trotz figurGroesse
   FigureRoot.add(BubbleRoot);
   nodes.BubbleRoot = BubbleRoot;
 
@@ -297,9 +297,9 @@ export function applyRigDaten(nodes) {
   const rig = nodes.rig;
   const H = rig.leinwand[1];
   const kopf = [rig.hals[0], rig.nickAchse];
-  const fs = SCENE.figureScale ?? 1;
+  const fs = SCENE.figureScale ?? 1, fg = SCENE.figurGroesse ?? 1; // fg: nur die Figur (Build 116)
   nodes.FigureRoot.position.set(0, 0, 0); // Füße = Standpunkt auf der Karte
-  nodes.FigureRoot.scale.setScalar(0.12759215518606418 * fs * (rig.groesse || 1)); // Einheit wie Legacy, × Faktor der Figur (E20)
+  nodes.FigureRoot.scale.setScalar(0.12759215518606418 * fs * fg * (rig.groesse || 1)); // Einheit wie Legacy, × Faktor der Figur (E20)
   for (const b of Object.values(nodes.bodies)) platziere(b, rig.fuss, H);
   nodes.HeadPivot.position.set((rig.hals[0] - rig.fuss[0]) / H, (rig.fuss[1] - rig.hals[1]) / H, TIEFE.kopf);
   nodes.HeadNod.position.set(0, (rig.hals[1] - rig.nickAchse) / H, 0);
@@ -317,7 +317,8 @@ export function applyRigDaten(nodes) {
   }
   if (nodes.KopfHinten) { platziere(nodes.KopfHinten, kopf, H); nodes.KopfHinten.position.z = -TIEFE.kopfHinten; }
   if (nodes.KopfVorne) { platziere(nodes.KopfVorne, kopf, H); nodes.KopfVorne.position.z = TIEFE.vorne; }
-  nodes.BubbleRoot.position.set((rig.blase.x - rig.fuss[0]) / H, (rig.fuss[1] + rig.blase.ueber) / H, TIEFE.kopf);
-  nodes.BubbleRoot.scale.setScalar(rig.blase.skalierung);
+  // Build 116: Blase um SCENE.blaseHoeher (Anteil der Leinwandhöhe) höher; Größe ohne figurGroesse
+  nodes.BubbleRoot.position.set((rig.blase.x - rig.fuss[0]) / H, (rig.fuss[1] + rig.blase.ueber) / H + (SCENE.blaseHoeher ?? 0), TIEFE.kopf);
+  nodes.BubbleRoot.scale.setScalar(rig.blase.skalierung / fg);
   nodes.FIGURE_HOME = { pos: nodes.FigureRoot.position.clone(), scale: nodes.FigureRoot.scale.clone() };
 }

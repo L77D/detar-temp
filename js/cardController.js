@@ -26,7 +26,7 @@ export class CardController {
      fasst kein DOM an). Fehlt der Hook, folgt der „Scan" sofort.
      onSearch(on): Suchrahmen + „Halte auf die Karte" an/aus (Build 99) — nach
      CHOREO.trackingLostMs Verlust an, beim Fund sofort aus (arSession.js). */
-  constructor({ card, nodes, bubble, face, wander, activation, menu, fx, onRescan = null, onSearch = null }) {
+  constructor({ card, nodes, bubble, face, wander, activation, menu, fx, pop = null, onRescan = null, onSearch = null }) {
     this.data = card;
     this.engine = new DialogEngine(card);
     this.nodes = nodes;
@@ -36,6 +36,7 @@ export class CardController {
     this.activation = activation;
     this.menu = menu;
     this.fx = fx ?? null;
+    this.pop = pop;            // Pop beim Posenwechsel (js/posenPop.js, Build 116)
     this.onRescan = onRescan;
     this.onSearch = onSearch;
     this.searching = false;   // Suchrahmen nach Verlust steht (onSearch(true) gerufen)
@@ -331,6 +332,10 @@ export class CardController {
     // (Rig V2) bzw. idle (Figuren im Format 2)
     const bodies = this.nodes.bodies;
     const name = pose in bodies ? pose : ("neutral" in bodies ? "neutral" : "idle");
+    // Pop nur, wenn wirklich ein anderer Körper erscheint (Build 116, E38); reden ↔ reden2 schwächer
+    const vorher = this.sichtbarerKoerper, rede = (n) => n === "reden" || n === "reden2";
+    if (vorher !== undefined && bodies[name] !== bodies[vorher]) this.pop?.start(rede(name) && rede(vorher) ? CHOREO.posenPopRedenFaktor : 1);
+    this.sichtbarerKoerper = name;
     for (const [k, b] of Object.entries(bodies)) b.visible = k === name;
   }
   /* Der Dialog-Tag steuert Pose UND Ausdruck (Rig V2, Build 114, E5): Körper
