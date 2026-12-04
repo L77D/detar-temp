@@ -170,7 +170,7 @@
       "thema": "beruf",
       "label": "Wie oft bist du in der Berufsschule?",
       "tag": "erklaeren",
-      "text": "Ich habe Berufsschule in Blöcken [Annahme]: ein paar Wochen Schule, dann wieder ein paar Wochen im Betrieb.",
+      "text": "Ich habe Berufsschule in Blöcken: ein paar Wochen Schule, dann wieder ein paar Wochen im Betrieb.",
       "unlocks": [
         "danach"
       ]
@@ -211,7 +211,7 @@
       "thema": "wege",
       "label": "Wie komme ich an ein Praktikum?",
       "tag": "erklaeren",
-      "text": "Am besten per Mail oder über unsere Website [Annahme].",
+      "text": "Am besten per Mail oder über unsere Website.",
       "textPublic": "Am besten fragst du per Mail direkt beim Betrieb an.",
       "unlocks": [
         "praktikum_was",
@@ -230,7 +230,7 @@
       "thema": "wege",
       "label": "Wie bewirbt man sich?",
       "tag": "zeigen",
-      "text": "Online, über die Karriereseite von {firma} [Annahme]. Da steht, was du brauchst und wann es losgeht.",
+      "text": "Online, über die Karriereseite von {firma}. Da steht, was du brauchst und wann es losgeht.",
       "textPublic": "Du bewirbst dich direkt bei den Betrieben, meistens online. Was sie sehen wollen, steht in der Ausschreibung.",
       "unlocks": [
         "link"
