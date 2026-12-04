@@ -16,6 +16,14 @@ Testkarte **`rig`** (`?k=rig`, gleiche gedruckte DEMO-Karte scannen).
   (Variante B; Logo und Link-Frage „Zeig mir das Praktikum" — bis Build 116
   das Verhalten von `?k=001`), `?k=001P` = Public (Variante P, neutral).
   Karten mit Namen (`demo`, `rig`) und `?karte=demo` bleiben Firmenfassung.
+- **Skill „detar-karte“ noch auf dem alten Stand (2026-12-04):** Er kennt nur
+  die Fassungen `firma` und `public`; `scripts/check-card.mjs` meldet
+  `"fassung": "schule"` (Design `2f-s` der Karte 001) als Fehler und nimmt an,
+  dass `?k=<nr>` die Firmenfassung ist. Auch `SKILL.md` und
+  `references/formate.md` beschreiben zwei Fassungen. Die Quelle des Skills
+  liegt nicht in diesem Repo; bis er angepasst ist, den Fehler als bekannt
+  übergehen. Stellen und Soll: `L77D/v2tracker` → `docs/karte-einbauen.md`,
+  letzter Abschnitt.
 - Public-Fassung: `?k=demoP` gibt es nicht (der Alias gilt nur hinter Ziffern);
   bei Bedarf ein zweites Design mit `"fassung": "public"` anlegen.
 - QR-Code zum Link: `karten.html` im Browser öffnen.
