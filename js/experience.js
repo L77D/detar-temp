@@ -30,6 +30,7 @@ import { CardController } from "./cardController.js";
 import { ActivationFX } from "./activationFX.js";
 import { FigureJump } from "./figureJump.js";
 import { TapInput } from "./tapInput.js";
+import { PosenPop } from "./posenPop.js";
 import { sound } from "./sound.js";
 import { el, finiteVec } from "./util.js";
 
@@ -102,6 +103,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
   if (nodes.v2) wander.blick = faceAnim.blick; // Umschauen: Augen zuerst, Kopf folgt (E29)
   const activation = new ActivationAnim(nodes);
   const fx = new ActivationFX(worldRoot);
+  const pop = new PosenPop(nodes); // Pop beim Posenwechsel (Build 116)
   let controller = null;
   const menu = new QuestionMenu(el("question-root"), null, {
     onQuestion: (q) => controller.answerQuestion(q),
@@ -112,7 +114,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
     onReentry: () => controller.onCardTapped(),
   });
   controller = new CardController({
-    card, nodes, bubble, face: faceAnim, wander, activation, menu, fx,
+    card, nodes, bubble, face: faceAnim, wander, activation, menu, fx, pop,
     // Dev-Replay (Dev-Panel): Suchrahmen wieder an wie nach dem Start, nach
     // CHOREO.replayRescanMs „Scan" — DOM und Verzögerung liegen hier, nicht im Controller
     onRescan: (done) => {
@@ -122,7 +124,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
     onSearch,
   });
   menu.engine = controller.engine;
-  if (devLog) window.__detar = { controller, engine: controller.engine, fx, nodes, camera, renderer, sound, face: faceAnim, wander }; // Debug-Zugriff (Konsole, nur ?dev/?debug/?stats)
+  if (devLog) window.__detar = { controller, engine: controller.engine, fx, pop, nodes, camera, renderer, sound, face: faceAnim, wander }; // Debug-Zugriff (Konsole, nur ?dev/?debug/?stats)
   const debug = DebugOverlay ? new DebugOverlay(worldRoot, nodes, frame) : null;
   if (debug) debug.setVisible(true);
 
@@ -162,7 +164,9 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
     lastT = now;
     preTick?.(); // AR: PoseStabilizer (glättet Anchor-Pose → stabRoot)
     if (!isRunning || isRunning()) {
+      pop.vorher();   // Pop-Faktor des letzten Frames heraus, bevor wander die Skalierung liest
       wander.tick(dt);
+      pop.tick(dt);   // Pop beim Posenwechsel auf BodyPivot (nach wander)
       jump.tick(dt); // nach wander: überschreibt die Position während des Sprungs
       activation.tick(dt);
       fx.tick(dt);
