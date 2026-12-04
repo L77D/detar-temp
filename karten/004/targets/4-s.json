@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/4-s_luminance.png",
+  "metadata": null,
+  "name": "4-s",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 48,
+    "width": 1488,
+    "height": 1984,
+    "isRotated": false,
+    "originalWidth": 1488,
+    "originalHeight": 2079
+  },
+  "resources": {
+    "originalImage": "4-s_original.png",
+    "croppedImage": "4-s_cropped.png",
+    "thumbnailImage": "4-s_thumbnail.png",
+    "luminanceImage": "4-s_luminance.png"
+  },
+  "created": 1796384669026,
+  "updated": 1796384669026
+}
