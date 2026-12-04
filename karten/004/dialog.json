@@ -1,0 +1,289 @@
+{
+  "art": "ausbildung",
+  "persona": {
+    "name": "Finn",
+    "jahr": 2,
+    "haltung": "ruhig und bodenständig, erzählt nüchtern von der Baustelle, mag es, wenn jeder Millimeter stimmt"
+  },
+  "firmenbegriffe": [],
+  "themen": [
+    {
+      "id": "alltag",
+      "label": "Alltag im Job"
+    },
+    {
+      "id": "beruf",
+      "label": "Was der Beruf bringt"
+    },
+    {
+      "id": "wege",
+      "label": "Wie man reinkommt"
+    }
+  ],
+  "initial": [
+    "was",
+    "koennen",
+    "jetzt_tun",
+    "ende"
+  ],
+  "greeting": {
+    "tag": "winken",
+    "text": "Hey, ich bin Finn! Ich mache meine Ausbildung zum Gleisbauer bei {firma}. Frag mich <welle>was</welle>.",
+    "textPublic": "Hey, ich bin Finn! Ich mache gerade meine Ausbildung zum Gleisbauer. Frag mich <welle>was</welle>."
+  },
+  "asks": [
+    {
+      "id": "quiz",
+      "trigger": {
+        "afterAnswers": 3
+      },
+      "tag": "denken",
+      "prompt": "Rate mal: Was davon mache ich NICHT?",
+      "options": [
+        {
+          "label": "Gleise und Weichen legen",
+          "tag": "schulterzucken",
+          "reply": "Doch, das ist mein Alltag. Was ich nicht mache: Oberleitungen montieren."
+        },
+        {
+          "label": "Oberleitungen montieren",
+          "tag": "bestaetigen",
+          "reply": "<knall>Genau.</knall> Das machen andere. Ich kümmere mich um die Gleise selbst."
+        },
+        {
+          "label": "Gleislage vermessen",
+          "tag": "schulterzucken",
+          "reply": "Doch, vermessen und kontrollieren gehört dazu. Was ich nicht mache: Oberleitungen montieren."
+        },
+        {
+          "label": "Keine Ahnung",
+          "tag": "schulterzucken",
+          "reply": "Oberleitungen montieren. Ich halte die Gleise selbst instand und baue sie neu."
+        }
+      ]
+    },
+    {
+      "id": "staerken",
+      "trigger": {
+        "afterAnswers": 4
+      },
+      "tag": "denken",
+      "prompt": "Sag mal, welche dieser Stärken passt am ehesten zu dir?",
+      "options": [
+        {
+          "label": "Qualitätsbewusstsein",
+          "sets": {
+            "staerke": "qualitaet"
+          },
+          "tag": "erklaeren",
+          "reply": "Ich prüfe jede Verbindung zweimal nach. Später fahren da Züge mit vollem Tempo drüber."
+        },
+        {
+          "label": "Geschickte Hände",
+          "sets": {
+            "staerke": "handwerk"
+          },
+          "tag": "zeigen",
+          "reply": "Oh ja! Schrauben setzen, Schienen ausrichten, das ist echte Handarbeit."
+        },
+        {
+          "label": "Sicherheitsbewusstsein",
+          "sets": {
+            "staerke": "sicherheit"
+          },
+          "tag": "bestaetigen",
+          "reply": "Sicherheit brauche ich ständig. Auf der Baustelle läuft nichts ohne Warnweste und Helm."
+        },
+        {
+          "label": "Keins davon",
+          "sets": {
+            "staerke": "unbekannt"
+          },
+          "tag": "schulterzucken",
+          "reply": "Kein Problem. Das meiste davon lernst du erst in der Ausbildung, Schritt für Schritt."
+        }
+      ]
+    },
+    {
+      "id": "fazit",
+      "trigger": {
+        "onExit": true
+      },
+      "tag": "denken",
+      "prompt": "Bevor du gehst: Wär das was für dich?",
+      "options": [
+        {
+          "label": "Ja, vielleicht",
+          "unlocks": [
+            "praktikum_wie"
+          ],
+          "tag": "bestaetigen",
+          "reply": "Cool. Vielleicht arbeiten wir ja dann bald zusammen auf einer Baustelle.",
+          "replyPublic": "Cool. Am besten schaust du dir das mal in einem Praktikum an."
+        },
+        {
+          "label": "Eher nicht",
+          "tag": "bestaetigen",
+          "reply": "Auch ein Ergebnis. Dann weißt du das jetzt, ohne es drei Jahre auszuprobieren."
+        },
+        {
+          "label": "Weiß ich nicht",
+          "tag": "schulterzucken",
+          "reply": "Völlig okay. Schau dir noch ein paar andere Berufe an, das sortiert sich mit der Zeit."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "was",
+      "thema": "alltag",
+      "label": "Was machst du eigentlich?",
+      "tag": "erklaeren",
+      "text": "Ich halte Gleise in Schuss und baue neue Strecken mit auf. Ich prüfe sie, finde Mängel und repariere.",
+      "unlocks": [
+        "tag_ablauf",
+        "purpose"
+      ]
+    },
+    {
+      "id": "tag_ablauf",
+      "thema": "alltag",
+      "label": "Wie sieht dein Tag aus?",
+      "tag": "erklaeren",
+      "text": "Nach der Einweisung geht's auf die Baustelle. Ich lege Gleise, wechsle Schwellen oder vermesse.",
+      "unlocks": [
+        "anstrengend",
+        "lernort"
+      ]
+    },
+    {
+      "id": "anstrengend",
+      "thema": "alltag",
+      "label": "Was ist die größte Herausforderung?",
+      "tag": "denken",
+      "text": "Ich arbeite oft im Freien, bei Wind und Wetter, auch mal am Wochenende. Genauigkeit zählt bis zum Schluss.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "koennen",
+      "thema": "beruf",
+      "label": "Was muss ich dafür können?",
+      "tag": "erklaeren",
+      "text": "Du brauchst den Hauptschulabschluss. Körperlich fit solltest du sein und Technik sollte dich interessieren.",
+      "unlocks": [
+        "lernort",
+        "bewerbung"
+      ]
+    },
+    {
+      "id": "lernort",
+      "thema": "beruf",
+      "label": "Wie oft bist du in der Berufsschule?",
+      "tag": "erklaeren",
+      "text": "Das läuft bei uns in Blöcken, dazwischen bin ich auf der Baustelle.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "danach",
+      "thema": "beruf",
+      "label": "Und was kommt nach der Ausbildung?",
+      "tag": "stolz",
+      "text": "Die Ausbildung dauert <gross>3</gross> Jahre. Wenn du dich gut machst, hast du gute Chancen, übernommen zu werden.",
+      "textPublic": "Die Ausbildung dauert <gross>3</gross> Jahre. Danach bleibst du im Betrieb oder bewirbst dich woanders.",
+      "unlocks": [
+        "bewerbung",
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "purpose",
+      "thema": "beruf",
+      "label": "Wem hilft deine Arbeit?",
+      "tag": "stolz",
+      "text": "Ohne sichere Gleise steht der Zugverkehr still. Ich sorge dafür, dass Leute pünktlich ankommen.",
+      "unlocks": [
+        "anstrengend"
+      ]
+    },
+    {
+      "id": "jetzt_tun",
+      "thema": "wege",
+      "label": "Was kann ich jetzt schon tun?",
+      "tag": "erklaeren",
+      "text": "Schau beim nächsten Bahnhof genau hin, wie die Schienen liegen. Der Rest kommt im Praktikum.",
+      "unlocks": [
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "bewerbung",
+      "thema": "wege",
+      "label": "Wie bewirbt man sich?",
+      "tag": "zeigen",
+      "text": "Online, über die Ausbildungsseite von {firma}. Da steht, was du brauchst und wann es losgeht.",
+      "textPublic": "Du bewirbst dich direkt beim Betrieb, meistens online. Was gebraucht wird, steht in der Ausschreibung.",
+      "unlocks": [
+        "link"
+      ]
+    },
+    {
+      "id": "praktikum_wie",
+      "thema": "wege",
+      "label": "Wie komme ich an ein Praktikum?",
+      "tag": "erklaeren",
+      "text": "Am besten direkt bei {firma} nachfragen, meistens sind ein bis zwei Wochen drin.",
+      "textPublic": "Am besten direkt beim Betrieb nachfragen, meistens sind ein bis zwei Wochen drin.",
+      "unlocks": [
+        "praktikum_was",
+        "link"
+      ]
+    },
+    {
+      "id": "praktikum_was",
+      "thema": "wege",
+      "label": "Und was bringt mir das?",
+      "tag": "stolz",
+      "text": "Du siehst echte Baustellen und merkst, ob dir die Arbeit draußen liegt."
+    },
+    {
+      "id": "link",
+      "thema": "wege",
+      "label": "Zeig mir die Seite",
+      "tag": "zeigen",
+      "link": true,
+      "branded": true,
+      "url": "https://ausbildung.strabag.de/ausbildungsberufe/gleisbauerin",
+      "text": "Klar, ich zeig dir die Seite: da stehen Voraussetzungen und was gerade offen ist."
+    },
+    {
+      "id": "ende",
+      "label": "Ich muss weiter",
+      "tag": "winken",
+      "end": true,
+      "text": "Alles klar, mach's gut! Viel Erfolg bei allem, was du vorhast."
+    }
+  ],
+  "reentry": {
+    "rules": [
+      {
+        "ifVisit": 4,
+        "tag": "schulterzucken",
+        "text": "Schon wieder da? Langsam kennst du die Baustelle besser als ich."
+      },
+      {
+        "ifVisit": 3,
+        "tag": "bestaetigen",
+        "text": "Na, noch eine Frage?"
+      },
+      {
+        "tag": "bestaetigen",
+        "text": "Da bist du ja wieder. Frag ruhig."
+      }
+    ]
+  }
+}
