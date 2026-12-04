@@ -4,6 +4,7 @@
     { "id": "rig", "name": "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Demo-Karte)", "aktiv": true },
     { "id": "001", "name": "Elektroniker*in für Betriebstechnik (SIEMENS)", "aktiv": true },
     { "id": "002", "name": "Elektro- und Informationstechnik – duales Studium (SIEMENS)", "aktiv": true },
+    { "id": "004", "name": "Gleisbauer*in (STRABAG Rail)", "aktiv": true },
     { "id": "005", "name": "Elektroniker*in für Betriebstechnik (E.DIS)", "aktiv": true }
   ]
 }

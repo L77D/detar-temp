@@ -1,0 +1,16 @@
+{
+  "format": 3,
+  "id": "004",
+  "profession": "Gleisbauer*in",
+  "company": "STRABAG Rail",
+  "companyLogo": "logo.webp",
+  "companyNeutral": "der Betrieb",
+  "idleReturnMs": 16000,
+  "vorschau": "vorschau.jpg",
+  "figur": "figur/figur.json",
+  "designs": [
+    { "id": "4-s", "fassung": "schule", "name": "Karte 004, Schule (detar.io/4), Druck v1 2026-12", "target": "targets/4-s.json", "breiteMm": 63 },
+    { "id": "4-b", "fassung": "firma", "name": "Karte 004, Business (detar.io/4/B), Druck v1 2026-12", "target": "targets/4-b.json", "breiteMm": 63 },
+    { "id": "4-p", "fassung": "public", "name": "Karte 004, Public (detar.io/4/P), Druck v1 2026-12", "target": "targets/4-p.json", "breiteMm": 63 }
+  ]
+}
