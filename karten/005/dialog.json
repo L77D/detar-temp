@@ -1,0 +1,275 @@
+{
+  "art": "ausbildung",
+  "persona": {
+    "name": "Jasmin",
+    "jahr": 3,
+    "haltung": "freundlich und praktisch, erzählt von draußen an den Stationen im Stromnetz und sagt klar, was sie macht"
+  },
+  "firmenbegriffe": [],
+  "themen": [
+    {
+      "id": "alltag",
+      "label": "Alltag im Job"
+    },
+    {
+      "id": "beruf",
+      "label": "Was der Beruf bringt"
+    },
+    {
+      "id": "wege",
+      "label": "Wie man reinkommt"
+    }
+  ],
+  "initial": [
+    "was",
+    "koennen",
+    "jetzt_tun",
+    "ende"
+  ],
+  "greeting": {
+    "tag": "winken",
+    "text": "Hi, ich bin Jasmin! Ich mache meine Ausbildung zur Elektronikerin für Betriebstechnik bei {firma}. Frag mich <welle>was</welle>.",
+    "textPublic": "Hi, ich bin Jasmin! Ich mache hier meine Ausbildung zur Elektronikerin für Betriebstechnik. Frag mich <welle>was</welle>."
+  },
+  "asks": [
+    {
+      "id": "quiz",
+      "trigger": {
+        "afterAnswers": 3
+      },
+      "tag": "denken",
+      "prompt": "Rate mal: Was davon mache ich NICHT?",
+      "options": [
+        {
+          "label": "Störungen suchen",
+          "tag": "schulterzucken",
+          "reply": "Doch, Störungen suche ich fast jeden Tag. Was ich nicht mache: Roboter programmieren."
+        },
+        {
+          "label": "Roboter programmieren",
+          "tag": "bestaetigen",
+          "reply": "<knall>Genau.</knall> Roboter programmiere ich nicht. Ich kümmere mich ums Stromnetz."
+        },
+        {
+          "label": "Solaranlagen anschließen",
+          "tag": "schulterzucken",
+          "reply": "Doch, Solaranlagen ans Netz anschließen gehört dazu. Was ich nicht mache: Roboter programmieren."
+        },
+        {
+          "label": "Keine Ahnung",
+          "tag": "schulterzucken",
+          "reply": "Roboter programmieren. Ich prüfe und repariere das Stromnetz, keine Maschinen in Fabriken."
+        }
+      ]
+    },
+    {
+      "id": "staerken",
+      "trigger": {
+        "afterAnswers": 4
+      },
+      "tag": "denken",
+      "prompt": "Sag mal, welche dieser Stärken passt am ehesten zu dir?",
+      "options": [
+        {
+          "label": "Logisches Denken",
+          "tag": "erklaeren",
+          "reply": "Brauche ich bei jeder Störung. Ich überlege Schritt für Schritt, wo der Fehler stecken kann."
+        },
+        {
+          "label": "Technikbegeisterung",
+          "tag": "bestaetigen",
+          "reply": "Oh ja! Jede Station ist anders, und ich lerne ständig neue Technik kennen."
+        },
+        {
+          "label": "Konzentrationsfähigkeit",
+          "tag": "bestaetigen",
+          "reply": "Bei Strom ganz wichtig. Ein falscher Handgriff, und es wird gefährlich."
+        },
+        {
+          "label": "Keins davon",
+          "tag": "schulterzucken",
+          "reply": "Muss auch nicht alles von Anfang an da sein. Vieles davon übt man in der Ausbildung jeden Tag."
+        }
+      ]
+    },
+    {
+      "id": "fazit",
+      "trigger": {
+        "onExit": true
+      },
+      "tag": "denken",
+      "prompt": "Bevor du gehst, wär das was für dich?",
+      "options": [
+        {
+          "label": "Ja, vielleicht",
+          "unlocks": [
+            "praktikum_wie"
+          ],
+          "tag": "bestaetigen",
+          "reply": "Cool. Vielleicht arbeiten wir ja dann bald in einem Team."
+        },
+        {
+          "label": "Eher nicht",
+          "tag": "bestaetigen",
+          "reply": "Auch ein Ergebnis. Dann weißt du das jetzt, ohne es dreieinhalb Jahre auszuprobieren."
+        },
+        {
+          "label": "Weiß ich nicht",
+          "tag": "schulterzucken",
+          "reply": "Völlig okay. Schau dir noch ein paar andere Berufe an, das sortiert sich mit der Zeit."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "was",
+      "thema": "alltag",
+      "label": "Was machst du eigentlich?",
+      "tag": "erklaeren",
+      "text": "Kennst du die grauen Stromhäuschen an der Straße? Die prüfe und repariere ich, damit überall Strom ankommt.",
+      "unlocks": [
+        "tag_ablauf",
+        "purpose"
+      ]
+    },
+    {
+      "id": "tag_ablauf",
+      "thema": "alltag",
+      "label": "Wie sieht dein Tag aus?",
+      "tag": "erklaeren",
+      "text": "Morgens bekomme ich im Team die Aufträge. Dann fahren wir raus zu den Stationen und ich repariere vor Ort.",
+      "unlocks": [
+        "anstrengend",
+        "lernort"
+      ]
+    },
+    {
+      "id": "anstrengend",
+      "thema": "alltag",
+      "label": "Was ist die größte Herausforderung?",
+      "tag": "denken",
+      "text": "Ich arbeite oft draußen, auch bei Regen und Kälte. Und jeder Handgriff an der Station muss sitzen.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "koennen",
+      "thema": "beruf",
+      "label": "Was muss ich dafür können?",
+      "tag": "erklaeren",
+      "text": "Du brauchst den Mittleren Schulabschluss. Mathe, Physik und sorgfältiges Arbeiten sollten dir liegen.",
+      "unlocks": [
+        "lernort",
+        "bewerbung"
+      ]
+    },
+    {
+      "id": "lernort",
+      "thema": "beruf",
+      "label": "Wie oft bist du in der Berufsschule?",
+      "tag": "erklaeren",
+      "text": "Ich habe Berufsschule in Blöcken: ein paar Wochen Schule, dann wieder ein paar Wochen im Betrieb.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "danach",
+      "thema": "beruf",
+      "label": "Und was kommt nach der Ausbildung?",
+      "tag": "stolz",
+      "text": "Die Ausbildung dauert <gross>3,5</gross> Jahre. Wenn du dich gut machst, hast du gute Chancen, übernommen zu werden.",
+      "unlocks": [
+        "bewerbung",
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "purpose",
+      "thema": "beruf",
+      "label": "Wem hilft deine Arbeit?",
+      "tag": "stolz",
+      "text": "Ohne Stromnetz kein Licht, kein Kühlschrank, kein WLAN. Ich sorge dafür, dass bei allen <marker>der Strom ankommt</marker>.",
+      "unlocks": [
+        "anstrengend"
+      ]
+    },
+    {
+      "id": "jetzt_tun",
+      "thema": "wege",
+      "label": "Was kann ich jetzt schon tun?",
+      "tag": "erklaeren",
+      "text": "Mach ein Praktikum, das zeigt dir mehr als jede Broschüre. Und pass in Physik beim Thema Strom gut auf.",
+      "unlocks": [
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "praktikum_wie",
+      "thema": "wege",
+      "label": "Wie komme ich an ein Praktikum?",
+      "tag": "erklaeren",
+      "text": "Am besten per Mail oder über unsere Website.",
+      "textPublic": "Am besten fragst du per Mail direkt beim Betrieb an.",
+      "unlocks": [
+        "praktikum_was",
+        "link"
+      ]
+    },
+    {
+      "id": "praktikum_was",
+      "thema": "wege",
+      "label": "Und was bringt mir das?",
+      "tag": "stolz",
+      "text": "Du erlebst, wie es in der Praxis wirklich ist. Danach weißt du, ob's was für dich ist."
+    },
+    {
+      "id": "bewerbung",
+      "thema": "wege",
+      "label": "Wie bewirbt man sich?",
+      "tag": "zeigen",
+      "text": "Online, über die Karriereseite von {firma}. Da steht, was du brauchst und wann es losgeht.",
+      "textPublic": "Du bewirbst dich direkt bei den Betrieben, meistens online. Was sie sehen wollen, steht in der Ausschreibung.",
+      "unlocks": [
+        "link"
+      ]
+    },
+    {
+      "id": "link",
+      "thema": "wege",
+      "label": "Zeig mir das Praktikum",
+      "tag": "zeigen",
+      "link": true,
+      "branded": true,
+      "url": "https://www.e-dis.de/de/karriere/azubiwelt/schuelerpraktikum.html",
+      "text": "Klar, ich mach dir die Praktikumsseite auf. Da steht, wie du bei uns reinschnuppern kannst."
+    },
+    {
+      "id": "ende",
+      "label": "Ich muss weiter",
+      "tag": "winken",
+      "end": true,
+      "text": "Alles klar, mach's gut! Viel Glück bei allem, was du vorhast."
+    }
+  ],
+  "reentry": {
+    "rules": [
+      {
+        "ifVisit": 4,
+        "tag": "schulterzucken",
+        "text": "Schon wieder da? Langsam kennst du dich hier besser aus als ich."
+      },
+      {
+        "ifVisit": 3,
+        "tag": "bestaetigen",
+        "text": "Na, noch eine Frage?"
+      },
+      {
+        "tag": "bestaetigen",
+        "text": "Da bist du ja wieder. Frag ruhig."
+      }
+    ]
+  }
+}
