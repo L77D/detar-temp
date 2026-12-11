@@ -1,9 +1,18 @@
-# DETAR — Demo-Karte (temporär)
+# DETAR — Production-Repo
 
-Kopie der Engine aus `L77D/v2tracker` (`main`, Build 114, Stand 2026-12-02)
-mit der Karte **`demo`** (Elektroniker*in für Betriebstechnik bei
-„Musterbetrieb", neutrale Beispielfassung mit Platzhalter-Logo) und der
-Testkarte **`rig`** (`?k=rig`, gleiche gedruckte DEMO-Karte scannen).
+**Seit 2026-12-11 (Michael) ist dieses Repo die Production:** `main` wird über
+GitHub Pages ausgeliefert und trägt die echten Karten. `L77D/v2tracker` ist das
+Test-Repo (Entwicklung und Erprobung der Engine, Tests, Werkzeuge, Doku).
+
+Engine ursprünglich kopiert aus `L77D/v2tracker` (`main`, Build 111, Stand
+2026-10-15), seitdem bis Build 121 nachgezogen; Stand hier: Build 123.
+
+**Karten** (`karten/katalog.json`): `001` Elektroniker*in für Betriebstechnik
+(SIEMENS) · `002` Elektro- und Informationstechnik – duales Studium (SIEMENS) ·
+`004` Gleisbauer*in (STRABAG Rail) · `005` Elektroniker*in für Betriebstechnik
+(E.DIS) · `demo` (Elektroniker*in für Betriebstechnik bei „Musterbetrieb",
+neutrale Beispielfassung mit Platzhalter-Logo) · Testkarte `rig` (`?k=rig`,
+gleiche gedruckte DEMO-Karte scannen).
 
 **Link:** https://l77d.github.io/detar-temp/?karte=demo (auch `?k=demo`)
 
@@ -30,5 +39,21 @@ Testkarte **`rig`** (`?k=rig`, gleiche gedruckte DEMO-Karte scannen).
   2026-12-04), z. B. Karte 001 auf dem Testdruck P05: `?k=001&d=p05` (Schule) oder
   `?k=001B&d=p05` (Business).
 - Alles Weitere (Aufbau, URL-Parameter, Konventionen) steht in
-  `L77D/v2tracker` → `CLAUDE.md` und `docs/`. Dieses Repo ist nur die
-  Auslieferung einer Demo; Engine-Änderungen gehören ins Haupt-Repo.
+  `L77D/v2tracker` → `CLAUDE.md` und `docs/`.
+
+## Abgleich mit dem Test-Repo `L77D/v2tracker` (Stand 2026-12-11)
+
+Die Build-Zähler beider Repos laufen getrennt — dieselbe Nummer heißt nicht
+derselbe Inhalt (z. B. drei Fassungen: hier Build 117, in v2tracker Build 116).
+
+- **Laufzeit-Code** (`index.html`, `js/`, `css/`, `assets/`, `vendor/`): alles
+  aus v2tracker bis Build 121 ist hier enthalten (Stencil-Fix, drei Fassungen,
+  Splash `new_landing`, Startknopf, Firmenlogo 60 %).
+- **Nur hier, fehlt in v2tracker:** Pop beim Posenwechsel (`js/posenPop.js`,
+  `CHOREO.posenPop*`), Figur 15 % größer (`SCENE.figurGroesse` 1,15),
+  Sprechblase höher (`SCENE.blaseHoeher`), Kürzel `?d=<design>` (auch in
+  `karten.html`). Die Tests in v2tracker decken diese Teile nicht ab.
+- **Nur in v2tracker** (bewusst nicht hier, liegt dort): `tests/` (Tests und
+  Snapshots), `tools/` (Prüfseite `kartenpruefung.html`, `dialogpruefung.mjs`,
+  `browser-check.mjs`, Lokal-Prototyp, Font- und three-Build, Dev-Server,
+  Quelle des Dialog-Skills), `docs/`, `CLAUDE.md`, `archiv/`.
