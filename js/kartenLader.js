@@ -19,6 +19,9 @@
    Auffang-Seite (Ausnahme window.__LOKAL: erste aktive Karte). Das Kartenbild
    per ?d=<id> (ohne = erstes Design der Fassung). Pro Sitzung genau eine
    Karte und ein Target.
+   MasterCard ?k=MC (Katalog "master": true, internes Werkzeug, nicht in der
+   Export-Version): eigenes Erkennungsbild, Karte und Fassung wählt man auf
+   dem Auswahl-Bildschirm (js/masterCard.js).
    Zweite Grammatik nur für die Testdrucke: ?karte=<design> (z. B. ?karte=p01)
    — Karte und Fassung ergeben sich aus dem Design.
    FORMAT: daten.json trägt "format" (3 = Figur im Rig V2: "figur" ist der Pfad
@@ -71,6 +74,35 @@ export function figurV2(json, basisUrl) {
   return { figur: { v2: true, rig, ebenen, posen } };
 }
 
+/* Katalog-Eintrag und Fassung zu Code und Fassungsbuchstabe (Werte von ?k und
+   ?f, auch leer). Liefert { eintrag, fassung } — eintrag null, wenn k leer
+   ist — oder { error, hinweis? }. Ohne Netz und ohne DOM; genutzt von
+   ladeKarte() und der Auswahl der MasterCard (js/masterCard.js).
+   Karte zum Code: zuerst die Id (= Ordner, Code im Kurzlink), sonst die alte
+   Nummer bzw. der alte Name aus "nr" — dort trägt die Nummer die Fassung als
+   Buchstaben (001 · 001B · 001P), ein alter Name (demo) war Firmenfassung.
+   Die MasterCard (Eintrag mit "master": true) gibt es in der Export-Version nicht. */
+export function findeKarte(liste, kRoh, fRoh) {
+  const k = String(kRoh || "").trim().toUpperCase();
+  const fParam = String(fRoh || "").trim().toUpperCase();
+  if (fParam && !FASSUNG_BUCHSTABE[fParam]) {
+    return { error: "Unbekannte Fassung „" + fParam + "“", hinweis: " (Parameter ?f: S, B oder P)" };
+  }
+  const sichtbar = liste.filter((e) => !(EXPORT_VERSION && e.master));
+  let eintrag = k ? sichtbar.find((e) => String(e.id).toUpperCase() === k) : null;
+  let fassung = "schule";
+  if (eintrag) {
+    if (!/^\d/.test(eintrag.id)) fassung = "firma";
+  } else if (k) {
+    const alt = /^(\d+)([PB])?$/.exec(k);
+    eintrag = sichtbar.find((e) => typeof e.nr === "string" && e.nr.toUpperCase() === (alt ? alt[1] : k)) || null;
+    fassung = !alt ? "firma" : !alt[2] ? "schule" : alt[2] === "P" ? "public" : "firma";
+    if (!eintrag) return { error: "Unbekannte Karte „" + k + "“" };
+  }
+  if (fParam) fassung = FASSUNG_BUCHSTABE[fParam];
+  return { eintrag, fassung };
+}
+
 /* Karte laden und für die Edition vorbereiten. Liefert
    { card, design } oder { error, ids, hinweis?, beruf? } (boot() zeigt dann den Hinweis im
    Splash, Start-Button bleibt aus — wie bisher bei unbekanntem Design) oder
@@ -83,25 +115,9 @@ export async function ladeKarte(params) {
   const ids = liste.filter((k) => k.aktiv !== false).map((k) => k.id);
   const kartenHinweis = " (Parameter ?k, Katalog: " + KATALOG_URL.slice(2) + ")";
 
-  const k = (params.get("k") || "").trim().toUpperCase();
-  const fParam = (params.get("f") || "").trim().toUpperCase();
-  if (fParam && !FASSUNG_BUCHSTABE[fParam]) {
-    return { error: "Unbekannte Fassung „" + fParam + "“", ids, hinweis: " (Parameter ?f: S, B oder P)" };
-  }
-  // Karte zum Code: zuerst die Id (= Ordner, Code im Kurzlink), sonst die alte
-  // Nummer bzw. der alte Name aus "nr" — dort trägt die Nummer die Fassung als
-  // Buchstaben (001 · 001B · 001P), ein alter Name (demo) war Firmenfassung.
-  let eintrag = k ? liste.find((e) => String(e.id).toUpperCase() === k) : null;
-  let fassung = "schule";
-  if (eintrag) {
-    if (!/^\d/.test(eintrag.id)) fassung = "firma";
-  } else if (k) {
-    const alt = /^(\d+)([PB])?$/.exec(k);
-    eintrag = liste.find((e) => typeof e.nr === "string" && e.nr.toUpperCase() === (alt ? alt[1] : k)) || null;
-    fassung = !alt ? "firma" : !alt[2] ? "schule" : alt[2] === "P" ? "public" : "firma";
-    if (!eintrag) return { error: "Unbekannte Karte „" + k + "“", ids, hinweis: kartenHinweis };
-  }
-  if (fParam) fassung = FASSUNG_BUCHSTABE[fParam];
+  const gefunden = findeKarte(liste, params.get("k"), params.get("f"));
+  if (gefunden.error) return { ...gefunden, ids, hinweis: gefunden.hinweis ?? kartenHinweis };
+  let { eintrag, fassung } = gefunden;
   let id = eintrag ? eintrag.id : null;
   let roh = null, druckDesign = null;
 
@@ -111,7 +127,7 @@ export async function ladeKarte(params) {
   // Export-Version (config.js → EXPORT_VERSION): keine Testdruck-Links.
   const druck = !id && !EXPORT_VERSION && (params.get("karte") || "").trim().toLowerCase();
   if (druck) {
-    for (const kid of ids) {
+    for (const kid of liste.filter((e) => e.aktiv !== false && !e.master).map((e) => e.id)) {
       let daten;
       try { daten = await holeJson(KARTEN_DIR + kid + "/daten.json"); } catch (e) { continue; }
       const d = (Array.isArray(daten.designs) ? daten.designs : []).find((x) => String(x.id).toLowerCase() === druck);
@@ -131,6 +147,21 @@ export async function ladeKarte(params) {
   if (!roh) {
     try { roh = await holeJson(ordner + "daten.json"); }
     catch (e) { return { error: "Kartendaten nicht ladbar: " + ordner + "daten.json", ids: [] }; }
+  }
+  // MasterCard: nur das Erkennungsbild (erstes Design) kommt aus ihrem Ordner,
+  // Figur, Dialog und Fassung wählt man danach auf dem Auswahl-Bildschirm
+  // (js/masterCard.js, main.js). Wählbar sind die aktiven Karten, deren Id mit
+  // einer Ziffer beginnt (also ohne Testkarte rig und ohne die MasterCard selbst).
+  if (eintrag.master) {
+    const d = Array.isArray(roh.designs) ? roh.designs[0] : null;
+    if (!d) return { error: "MasterCard „" + id + "“ hat kein Design", ids: [] };
+    const breite = Number(d.breiteMm);
+    const design = {
+      id: d.id, name: d.name || d.id, fassung: "firma", target: d.target, targetUrl: new URL(d.target, new URL(ordner, document.baseURI)).href,
+      breiteMm: Number.isFinite(breite) && breite > 0 ? breite : BREITE_MM_STANDARD, notiz: d.notiz || "",
+    };
+    const auswahl = liste.filter((e) => e.aktiv !== false && !e.master && /^\d/.test(e.id));
+    return { master: true, id, design, auswahl, ids };
   }
   try { dialog = await holeJson(ordner + "dialog.json"); }
   catch (e) { return { error: "Dialog nicht ladbar: " + ordner + "dialog.json", ids: [] }; }

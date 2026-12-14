@@ -502,6 +502,27 @@ body.camera-denied #permScreen { display: flex; }
 body.preflight-blocked #preflightScreen { display: flex; }
 /* Auffang-Seite: ohne ?k keine Karte — derselbe Baukasten */
 body.keine-karte #auffangScreen { display: flex; }
+/* MasterCard (?k=MC): Auswahl-Bildschirm, derselbe Baukasten */
+body.master #masterScreen { display: flex; }
+.mc-screen { gap: 12px; }
+.mc-label { margin-top: 6px; }
+.pf-url.mc-feld { font-size: 18px; padding: 10px 12px; text-align: center; }
+.mc-fassung { display: flex; gap: 8px; }
+.mc-fassung > button {
+  font-family: var(--d-font);
+  font-size: 26px;
+  line-height: 1;
+  padding: 6px 12px 4px;
+  color: var(--d-schwarz);
+  background: #fff;
+  border: 3px solid var(--d-schwarz);
+  border-radius: 0;
+  cursor: pointer;
+}
+.mc-fassung > button[aria-pressed="true"] { background: var(--d-gelb); box-shadow: -4px 4px 0 var(--d-schwarz); }
+.mc-treffer { min-height: 24px; }
+#mcStart:disabled { opacity: 0.4; cursor: default; }
+#mcStart:disabled:active { transform: none; box-shadow: -9px 8px 0 var(--d-schwarz); }
 .perm-title {
   font-family: var(--d-font);
   font-size: 40px;
