@@ -11,6 +11,14 @@
    Tracker von Branch main und gelten unter 8th Wall nur noch als Historie.
    ============================================================================= */
 
+/* EXPORT-SCHALTER (Build 124, Michael 2026-12-14): true = Export-Version für
+   Studio2B. Dann werten main.js und loadTuning() die URL-Flags ?dev und
+   ?tuning nicht aus: kein Dev-Panel (devPanel.js wird nie geladen), keine
+   tuning.json. In detar-temp bleibt er false (alles wie bisher); der Export
+   setzt ihn auf true und lässt devPanel.js weg. Bewusst außerhalb der
+   Wert-Blöcke: applyTuning()/Presets können ihn nicht umschalten. */
+export const EXPORT_VERSION = false;
+
 import { tagName } from "./ausdruck.js";
 
 // SpeechBubble → TYPO
@@ -203,11 +211,6 @@ export const SCENE = {
 // ?stats nennt sie in der Flip-Zeile. (Die 8th-Wall-Engine hat keinen
 // konfigurierbaren Vorfilter.)
 export const STAB = {
-  // Tracker-Variante (js/trackerWahl.js): seit Build 111 nur "8lerp"; ?tracker=
-  // in der URL hat Vorrang, ein unbekannter Name (auch alt/neu/8roh) fällt mit
-  // Warnung auf "8lerp" zurück. 2026-10-15 (Michael, nach dem Handytest):
-  // Standard "alt" → "8lerp" (Build 110), Archivierung der anderen (Build 111).
-  tracker: "8lerp",
   // --- Feature-Schalter (Dev-Panel „Tracking-Features an/aus") ---------------
   enabled: true,     // 1 Glättung (false = Messung 1:1, τ ohne Wirkung)
   nanGuard: true,    // 5 kaputte Kamera-Transformationen im Frame überspringen
@@ -321,6 +324,7 @@ export function applyTuning(s) {
    Repo — alle getunten Werte sind Defaults hier; die Datei bleibt ein Werkzeug
    für Tuning-Sessions (Dev-Panel → Export, Datei daneben legen, testen). */
 export async function loadTuning() {
+  if (EXPORT_VERSION) return false; // Export-Version: nie eine tuning.json holen
   try {
     const res = await fetch("./tuning.json", { cache: "no-store" });
     if (!res.ok) return false;

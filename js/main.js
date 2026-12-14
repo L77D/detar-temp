@@ -23,12 +23,12 @@
    • ?debug:         pinke Hilfslinien (Lauffeld + FACE_CAM-Kegel) zuschalten.
    ============================================================================= */
 import { ladeKarte } from "./kartenLader.js";
-import { GYRO, loadTuning } from "./config.js";
+import { GYRO, loadTuning, EXPORT_VERSION } from "./config.js";
 import { syncCssVars } from "./questionMenu.js";
 import { GyroFusion } from "./gyroFusion.js";
 import { sound } from "./sound.js";
 import { preflight, showPreflightScreen } from "./preflight.js";
-import { startAR, preloadEngine, ENGINE_VARIANT, XR_ENGINE_URL, trackerWahl } from "./arSession.js";
+import { startAR, preloadEngine, ENGINE_VARIANT, XR_ENGINE_URL } from "./arSession.js";
 import { el } from "./util.js";
 
 const params = new URLSearchParams(location.search);
@@ -45,10 +45,12 @@ let FASSUNG = "firma";
 // aus Tuning-Sessions soll nie live erscheinen; SCENE.debug seit Build 61 weg).
 const DEBUG_MODE = params.has("debug");
 const DEV_MODE = params.has("dev");           // Tuning-Panel (Regler)
-const TIMELINE_MODE = params.has("timeline"); // Theatre.js-Studio (Keyframe-Editor)
+// Export-Version (config.js → EXPORT_VERSION): ?dev und ?tuning zählen nicht.
+const DEV = DEV_MODE && !EXPORT_VERSION;
+const TUNING = !EXPORT_VERSION && (DEV_MODE || params.has("tuning"));
 // Konsolen-Ausgaben + window.__detar nur in Entwickler-Sessions (2026-09-15;
 // vorher landeten Firmenname/Fragenzahl in jeder Nutzer-Konsole).
-const DEV_LOG = DEV_MODE || DEBUG_MODE || TIMELINE_MODE || params.has("stats");
+const DEV_LOG = DEV || DEBUG_MODE || params.has("stats");
 const log = (...a) => { if (DEV_LOG) console.log(...a); };
 
 // Kontext für die Module (gefüllt in boot()): Karte (Content) kommt seit
@@ -57,8 +59,7 @@ const log = (...a) => { if (DEV_LOG) console.log(...a); };
 // gewähltes Kartenbild fürs Tracking (?d). `gyro` wird in der START-Geste
 // angelegt (iOS-Permission). Dev-Module werden NUR mit ihrem URL-Flag geladen
 // (kein Byte davon im Normalfall): ?debug → debugOverlay.js · ?stats →
-// statsOverlay.js · ?dev → devPanel.js · ?dev/?timeline → timeline.js
-// (Theatre.js) · ?desktop → desktopMode.js (+ phoneFrame.js)
+// statsOverlay.js · ?dev → devPanel.js · ?desktop → desktopMode.js (+ phoneFrame.js)
 const ctx = {
   card: null, design: null, gyro: null,
   log, devLog: DEV_LOG,
@@ -66,29 +67,11 @@ const ctx = {
   attachDevTools,
 };
 let desktop = null;
-// Höchstens so lange auf die Antwort der iOS-Bewegungsabfrage (?gyrofrage)
-// warten, bevor die Kamera trotzdem startet (s. Start-Geste in boot()).
-const GYRO_ANTWORT_MAX_MS = 20000;
 
 /* --------------------------------------------------------------------------
    Splash befüllen + Start-Button freigeben, sobald Tuning + Font geladen sind.
    -------------------------------------------------------------------------- */
-/* Tracker-Marke (Build 106, Michael 2026-10-13): steht ?tracker= im Link,
-   zeigt die Ecke oben rechts klein, welche Variante läuft — auf jedem
-   Bildschirm (Splash, Vorabprüfung, AR), unabhängig von ?stats. Unbekannter
-   Name: „xyz? → 8lerp" (die Sitzung läuft mit dem Standard, s. trackerWahl.js). */
-function zeigeTrackerMarke() {
-  const gewuenscht = (params.get("tracker") || "").trim();
-  if (!gewuenscht) return;
-  const box = el("trackerMarke");
-  const wahl = trackerWahl();
-  box.textContent = wahl.name === gewuenscht ? wahl.name : gewuenscht + "? → " + wahl.name;
-  if (DEV_MODE) box.classList.add("unter-dev"); // nicht unter den Dev-Knopf
-  box.classList.add("show");
-}
-
 async function boot() {
-  zeigeTrackerMarke();
   // Vorabprüfung (2026-09-09): In-App-Browser / kein HTTPS / keine Kamera-API /
   // kein WASM → Hinweis-Bildschirm statt Fehler nach dem Klick; Button bleibt
   // aus. Test: ?preflight=inapp|nocam|insecure|nowasm|nowebp (s. js/preflight.js).
@@ -130,7 +113,7 @@ async function boot() {
   }
   // tuning.json nur in Tuning-Sessions holen (?dev oder ?tuning) — im Normalfall
   // gibt es die Datei nicht, alle Werte sind Defaults in config.js (2026-09-09).
-  if (DEV_MODE || params.has("tuning")) await loadTuning();
+  if (TUNING) await loadTuning();
   syncCssVars();
 
   // Desktop-Modus: eigenes Modul; Rahmen VOR dem Splash aufbauen, damit schon
@@ -177,18 +160,12 @@ async function boot() {
     // zur Kamera-Abfrage; auf zwei iPhones ohne gespeicherte Erlaubnis endete
     // das in „Ohne Kamera geht's nicht", obwohl „Zulassen" getippt war. Ohne
     // Erlaubnis liefert iOS keine Events → Bildschirm-oben (js/poseArbiter.js).
-    // Nur ?gyrofrage (Messen am iPhone mit ?stats) fragt wie früher — dann in
-    // der Geste, VOR allen awaits, und die Kamera wartet auf die Antwort.
-    let gyroAntwort = null;
+    // (Die Mess-Abfrage ?gyrofrage ist seit Build 124 raus.)
     if (!DESKTOP_MODE && GYRO.enabled && !params.has("nogyro")) {
       ctx.gyro = new GyroFusion();
-      gyroAntwort = ctx.gyro.enable({ fragen: params.has("gyrofrage") });
+      ctx.gyro.enable();
     }
     try {
-      // Erst die (optionale) Bewegungsfrage, DANN die Kamera — zwei offene
-      // Systemabfragen zugleich gehen auf iOS schief (s. o.). Ohne Frage löst
-      // enable() sofort auf; Obergrenze gegen ein hängendes Promise.
-      if (gyroAntwort) await Promise.race([gyroAntwort, new Promise((r) => setTimeout(r, GYRO_ANTWORT_MAX_MS))]);
       if (DESKTOP_MODE) await desktop.startDesktop(ctx);
       else await startAR(ctx);
       document.body.classList.add("launched");
@@ -234,29 +211,14 @@ function geraetKurz() {
 }
 
 /* --------------------------------------------------------------------------
-   Dev-Werkzeuge: Theatre.js-Timeline (Beats) + Tuning-Panel — NUR mit ?dev
-   bzw. ?timeline. (Bis 2026-09-09 lud jeder Start timeline.js und holte
-   beats.theatre.json per fetch, obwohl es die Datei nie gab. Sollen autorisierte
-   Beats einmal live laufen, hier wieder einen Player-Pfad ohne Flag öffnen.)
-   Aufrufer: arSession.js (onStart) und desktopMode.js, über ctx.attachDevTools.
-   timeline.js wird nur mit ?timeline geladen (bis Build 110 auch bei ?dev,
-   wo initTimeline sofort null lieferte — das Modul war umsonst geholt).
+   Dev-Werkzeuge: Tuning-Panel — NUR mit ?dev. Aufrufer: arSession.js (onStart)
+   und desktopMode.js, über ctx.attachDevTools. (Die Theatre.js-Timeline
+   ?timeline ist seit Build 124 raus.)
    -------------------------------------------------------------------------- */
 async function attachDevTools(exp) {
-  if (!DEV_MODE && !TIMELINE_MODE) return;
-  let timeline = null;
-  if (TIMELINE_MODE) {
-    try {
-      const { initTimeline } = await import("./timeline.js");
-      timeline = await initTimeline({ nodes: exp.nodes, withStudio: true });
-    } catch (e) {
-      console.warn("Timeline nicht verfügbar:", e);
-    }
-  }
-  if (DEV_MODE) {
-    const { DevPanel } = await import("./devPanel.js");
-    new DevPanel({ bubble: exp.bubble, nodes: exp.nodes, controller: exp.controller, timeline, fx: exp.fx });
-  }
+  if (!DEV) return;
+  const { DevPanel } = await import("./devPanel.js");
+  new DevPanel({ bubble: exp.bubble, nodes: exp.nodes, controller: exp.controller, fx: exp.fx });
 }
 
 // Fehler im Boot (außerhalb des Start-Klicks) sichtbar machen — vorher eine

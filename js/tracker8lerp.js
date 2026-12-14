@@ -1,6 +1,7 @@
 /* =============================================================================
    DETAR — Tracker „8lerp" (Build 105, 2026-10-13): die Nulllinie 8roh plus
-   genau zwei Dinge, sonst nichts. Auswahl per ?tracker=8lerp (js/trackerWahl.js).
+   genau zwei Dinge, sonst nichts. Einziger Tracker seit Build 111; arSession.js
+   baut ihn direkt (die Auswahl ?tracker= ist seit Build 124 raus).
 
    Michael 2026-10-13: „die Summe der Filter in alt und neu macht die UX
    ruckelig; 8roh ist in manchen Fällen gut, aber ein paar Grundlagen fehlen."
@@ -33,7 +34,7 @@
    der nächste Kandidat.
 
    Schalter: 1 enabled (aus = Messung 1:1) und 10 gravityArbiter wirken; 2–9
-   ohne Wirkung. Vertrag wie alle Varianten: constructor(target, gyro) +
+   ohne Wirkung. Schnittstelle (arSession.js, ?stats): constructor(target, gyro) +
    measure(matrix), onFound/onLost/reacquire/tick/snapshot. Kein DOM, in Node
    testbar (tests/tracker.test.mjs).
    ============================================================================= */

@@ -169,8 +169,7 @@ export class StatsOverlay {
   }
   tableText() {
     const { metrics, meta } = this.result;
-    const metaCols = ["build", "datum", "fall", "toggles", "minSpeed", "minAngSpeed", "minCutoff",
-      "beta", "rotMinCutoff", "rotBeta", "latencyMs", "design", "snaps", "nan", "verlorenMs"];
+    const metaCols = ["build", "datum", "fall", "toggles", "design", "snaps", "nan", "verlorenMs"];
     const head = [...metaCols, ...METRIC_COLS.map(([k]) => k)].join("\t");
     const vals = [...metaCols.map((k) => meta[k] ?? ""),
       ...METRIC_COLS.map(([k, d]) => (metrics && Number.isFinite(metrics[k]) ? metrics[k].toFixed(d).replace(".", ",") : ""))].join("\t");
@@ -271,7 +270,7 @@ export class StatsOverlay {
     this.capBtn.textContent = this.cap ? `läuft … ${Math.ceil((CAPTURE_MS - (now - this.cap.t0)) / 1000)} s` : "Messung 10 s";
     const gy = !GYRO.enabled ? "DEAKTIVIERT (Toggle)"
       : !this.gyro ? "aus (?nogyro/Desktop)"
-      : !this.gyro.enabled ? "abgelehnt (?gyrofrage)"
+      : !this.gyro.enabled ? "aus (Listener fehlgeschlagen)"
       : this.gyro.active ? "AKTIV" : "keine Events (iOS ohne Abfrage → Bildschirm-oben)";
     const v = this.env?.getVideo?.();
     const cam = v && v.videoWidth ? `${v.videoWidth}×${v.videoHeight}` : "—";
@@ -290,8 +289,6 @@ export class StatsOverlay {
       // Kompakt seit Build 62 (mehr Kennzahl-Zeilen, Panel ist auf 45 vh gedeckelt)
       `Track: ${st.tracking ? "FOUND" : "LOST"} · sichtbar: ${this.stabRoot.visible ? "ja" : "nein"} · Gyro: ${gy}\n` +
       `Cam: ${cam} PR: ${pr} · Build: ${build} · Engine: ${this.env?.engine ?? "—"}\n` +
-      // Tracker-Wahl (js/trackerWahl.js): Name + Beschreibung der laufenden Variante
-      `Tracker: ${this.env?.tracker ?? "—"}\n` +
       this.metricLines() +
       `Roh↔Stab: ${st.rawSkewDeg.toFixed(1)}°  ${(st.rawOffset * 1000).toFixed(1)}‰KB  Re-Erk.: ${st.relocCount}\n` +
       // Pose-Flip-Diagnose (2026-09-15): Schiedsrichter-Zustand, Kippwinkel der
