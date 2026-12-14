@@ -1,10 +1,10 @@
 {
   "karten": [
-    { "id": "demo", "name": "Demo-Karte — Elektroniker*in für Betriebstechnik (Musterbetrieb)", "aktiv": true },
+    { "id": "11", "nr": "demo", "name": "Demo-Karte — Elektroniker*in für Betriebstechnik (Musterbetrieb)", "aktiv": true },
     { "id": "rig", "name": "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Demo-Karte)", "aktiv": true },
-    { "id": "001", "name": "Elektroniker*in für Betriebstechnik (SIEMENS)", "aktiv": true },
-    { "id": "002", "name": "Elektro- und Informationstechnik – duales Studium (SIEMENS)", "aktiv": true },
-    { "id": "004", "name": "Gleisbauer*in (STRABAG Rail)", "aktiv": true },
-    { "id": "005", "name": "Elektroniker*in für Betriebstechnik (E.DIS)", "aktiv": true }
+    { "id": "2F", "nr": "001", "name": "Elektroniker*in für Betriebstechnik (SIEMENS)", "aktiv": true },
+    { "id": "2C", "nr": "002", "name": "Elektro- und Informationstechnik – duales Studium (SIEMENS)", "aktiv": true },
+    { "id": "4", "nr": "004", "name": "Gleisbauer*in (STRABAG Rail)", "aktiv": true },
+    { "id": "25", "nr": "005", "name": "Elektroniker*in für Betriebstechnik (E.DIS)", "aktiv": true }
   ]
 }

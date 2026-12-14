@@ -18,22 +18,37 @@ Einstieg. Voraussetzungen:
 
 ## Links
 
-Welche Karte läuft, steht im Link (QR-Code auf der Karte):
+Welche Karte läuft, steht im Link (QR-Code auf der Karte). Der Kartenordner
+heißt wie der Code im Link (`karten/2C/` ↔ `detar.io/2C`):
 
-| Link | Fassung | Firmenlogo im Startbild | Link-Frage | Texte |
-|---|---|---|---|---|
-| `?k=001` | Schule | nein | nein | nennen den Betrieb |
-| `?k=001B` | Business | ja | ja | nennen den Betrieb |
-| `?k=001P` | Public | nein | nein | neutral |
+| Pfad (mit Rewrite) | als Parameter | Fassung | Firmenlogo im Startbild | Link-Frage | Texte |
+|---|---|---|---|---|---|
+| `/2C` oder `/2C/S` | `?k=2C` | Schule | nein | nein | nennen den Betrieb |
+| `/2C/B` | `?k=2C&f=B` | Business | ja | ja | nennen den Betrieb |
+| `/2C/P` | `?k=2C&f=P` | Public | nein | nein | neutral |
 
-- Der Buchstabe darf auch klein sein. Er funktioniert nur hinter einer
-  Nummer; Karten mit Namen (z. B. `?k=demo`) laufen immer als Business.
+- Groß- und Kleinschreibung ist egal (`/2c/b` geht auch); die Ordner heißen
+  groß. Ein Kartencode beginnt immer mit einer Ziffer.
 - Jede Fassung hat ein eigenes Kartenbild (Erkennungsbild): das erste Design
   in `daten.json` mit passender `fassung`, sonst das erste Design.
 - `&d=<design>` wählt ein anderes Kartenbild derselben Karte.
-- Ohne `?k` startet keine Karte, die App zeigt eine Auffang-Seite.
-- Kurzlinks (z. B. `detar.io/<code>`) sind Sache des Hostings: sie leiten auf
-  `index.html?k=<id>[B|P]` weiter oder schreiben die Adresse dorthin um.
+- Ohne Karte im Link startet keine Karte, die App zeigt eine Auffang-Seite.
+
+**Pfad-Links brauchen eine Rewrite-Regel** auf dem Webserver: Anfragen auf
+`/<code>` und `/<code>/<S|B|P>` (mit oder ohne Schrägstrich am Ende) liefern
+`index.html` aus, ohne Weiterleitung. Ein Skript am Anfang von `index.html`
+schreibt die Adresse dann zu `?k=<code>&f=<S|B|P>` um, bevor die App lädt.
+Ohne Rewrite funktioniert nur die Parameter-Form. Beispiel nginx (App im
+Wurzelordner):
+
+```nginx
+location ~ "^/[0-9][0-9A-Za-z]{0,3}(/[SBPsbp])?/?$" { try_files /index.html =404; }
+```
+
+Liegt die App in einem Unterordner, gilt dasselbe relativ zu diesem Ordner.
+Der Browser fragt beim ersten Laden einer Pfad-Adresse kurz ein paar Dateien
+unter dem Pfad an (z. B. `/2C/css/app.css`), bevor das Skript greift; diese
+Anfragen dürfen ins Leere gehen.
 
 Weitere Schalter, nur zum Prüfen:
 
@@ -64,7 +79,8 @@ Karten, eine neue Karte braucht keinen Code.
 
 ## Eine Karte einbauen
 
-Neuer Ordner `karten/<id>/`:
+Neuer Ordner `karten/<id>/`; `<id>` ist der Code im gedruckten Link (z. B.
+`2C`), Großbuchstaben, beginnt mit einer Ziffer:
 
 ```
 karten/<id>/daten.json         Kartendaten
@@ -79,12 +95,12 @@ karten/<id>/logo.webp          Firmenlogo (optional)
 Dann in `karten/katalog.json` eintragen:
 `{ "id": "<id>", "name": "…", "aktiv": true }`.
 
-**daten.json** (Vorlage: `karten/001/daten.json`):
+**daten.json** (Vorlage: `karten/2C/daten.json`):
 
 ```json
 {
   "format": 3,
-  "id": "001",
+  "id": "2C",
   "profession": "Elektroniker*in für Betriebstechnik",
   "company": "Firmenname",
   "companyLogo": "logo.webp",
@@ -104,14 +120,14 @@ Pfade gelten relativ zum Kartenordner. `breiteMm` ist die gedruckte
 Kartenbreite (Standard 63 mm bei 63 × 88 mm); sie bestimmt die Größe im
 Tracking.
 
-**dialog.json** (Vorlage: `karten/001/dialog.json`): Themen, Fragen,
+**dialog.json** (Vorlage: `karten/2C/dialog.json`): Themen, Fragen,
 Freischaltungen, Rückfragen, Begrüßung und Wiedereinstieg. Jedes Textfeld kann
 eine Public-Fassung `<feld>Public` haben; `{firma}` wird durch `company`
 ersetzt. Fragen mit `"branded": true` (z. B. die Link-Frage) gibt es nur in
 der Business-Fassung. Texte dürfen `<marker> <gross> <leise> <knall>` tragen.
 Der Tag einer Antwort (`tag`) wählt Pose und Mimik der Figur.
 
-**figur/figur.json** (Vorlage: `karten/001/figur/figur.json`):
+**figur/figur.json** (Vorlage: `karten/2C/figur/figur.json`):
 `leinwand` (Pixelmaß der Figur), `rig` (nur Abweichungen von der Vorlage in
 `js/figurVorlage.js`, z. B. Fußpunkt, Hals, Augenmitte) und `ebenen`: je Ebene
 `{ "bild": "<datei>.webp", "rect": [x, y, breite, höhe] }` auf der Leinwand.
@@ -125,7 +141,7 @@ Pflicht sind `koerper_neutral` und `kopf`; optional sind weitere Körper
 umwandeln; das ergibt `<design>.json` und `<design>_luminance.png` für
 `targets/`. Das Kartenbild sollte kontrastreich und detailreich sein.
 
-**Prüfen:** `index.html?k=<id>&desktop` im Browser (ohne Kamera), dann am
+**Prüfen:** `index.html?k=<id>&desktop` (Business: `&f=B`, Public: `&f=P`) im Browser (ohne Kamera), dann am
 Handy mit gedruckter Karte, je Fassung einmal.
 
 ## Nicht anfassen

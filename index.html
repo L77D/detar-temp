@@ -4,6 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>DEIN ERSTER TAG — AR</title>
+  <!-- Pfad-Links (Hosting mit Rewrite auf index.html): …/2C/B wird vor dem
+       Laden aller Dateien zu …/?k=2C&f=B umgeschrieben (ohne Neuladen). Danach
+       finden die relativen Pfade (./css, ./js, ./karten) ihre Dateien wieder,
+       und der Kartenlader liest nur ?k/?f. Ein Kartencode beginnt mit einer
+       Ziffer (11, 2F, 4 …), die Fassung ist S, B oder P (fehlt = S). Muss das
+       erste Skript bleiben, vor jedem Stylesheet. ES5. -->
+  <script>
+    (function () {
+      var m = /^(.*\/)([0-9][0-9A-Za-z]{0,3})(?:\/([SBPsbp]))?\/?$/.exec(location.pathname);
+      if (!m || !window.history || !history.replaceState || !window.URLSearchParams) return;
+      var q = new URLSearchParams(location.search);
+      q.set("k", m[2]);
+      if (m[3]) q.set("f", m[3]);
+      history.replaceState(null, "", m[1] + "?" + q.toString() + location.hash);
+    })();
+  </script>
   <link rel="stylesheet" href="./css/app.css" />
   <link rel="stylesheet" href="./css/question-menu.css" />
   <!-- three.js 0.160 aus dem Repo (vendor/three/, tree-shaken — s. dortige

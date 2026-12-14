@@ -5,16 +5,22 @@
    ein reiner Daten-Ordner karten/<id>/ mit daten.json (Beruf, Firma, Logo,
    Figur, Designs, Vorschau), dialog.json (Dialog), Figur (figur/figur.json +
    Ebenen), Kartenbildern fürs Tracking (targets/) und Desktop-Vorschau.
-   Welche Karte läuft, steht im QR-Code: ?k=<id>. Die Fassung hängt an der
-   Nummer: ?k=001 = Schule, ?k=001B = Business ("firma"), ?k=001P = Public
-   (Buchstabe auch klein) — gleicher Ordner, je Fassung ein eigenes
+   Welche Karte läuft, steht im QR-Code: Der Ordner heißt wie der Code im
+   gedruckten Kurzlink (detar.io/2C → karten/2C/). Link: ?k=<code>&f=<S|B|P>
+   (S = Schule, B = Business "firma", P = Public; fehlt f = Schule; groß oder
+   klein egal) oder als Pfad …/2C/B — den schreibt das Skript im Kopf von
+   index.html vorher zu ?k=2C&f=B um. Gleicher Ordner, je Fassung ein eigenes
    Erkennungsbild (Design mit "fassung": "schule" | "firma" | "public", sonst
-   das erste Design). Ohne ?k startet keine Karte — main.js zeigt dann die
-   Auffang-Seite (Ausnahme window.__LOKAL: erste aktive Karte). Das Kartenbild per ?d=<id> (ohne = erstes
-   Design der Fassung). Pro Sitzung genau eine Karte und ein Target.
+   das erste Design). Karten, deren Id nicht mit einer Ziffer beginnt
+   (Testkarte rig), laufen ohne f als Firmenfassung.
+   Alte Links laufen weiter über das Feld "nr" im Katalog (alte Nummer bzw.
+   alter Name): ?k=001 = Schule, ?k=001B = Business, ?k=001P = Public,
+   ?k=demo = Business. Ohne ?k startet keine Karte — main.js zeigt dann die
+   Auffang-Seite (Ausnahme window.__LOKAL: erste aktive Karte). Das Kartenbild
+   per ?d=<id> (ohne = erstes Design der Fassung). Pro Sitzung genau eine
+   Karte und ein Target.
    Zweite Grammatik nur für die Testdrucke: ?karte=<design> (z. B. ?karte=p01)
    — Karte und Fassung ergeben sich aus dem Design.
-
    FORMAT: daten.json trägt "format" (3 = Figur im Rig V2: "figur" ist der Pfad
    einer figur.json mit Rig-Daten und Ebenen). Ändert sich der Aufbau, Nummer
    hochzählen und ältere Formate hier übersetzen — gedruckte Karten bleiben so
@@ -30,6 +36,8 @@ const KATALOG_URL = KARTEN_DIR + "katalog.json";
 // Höchstes Kartenformat, das diese Engine liest (fehlt "format" → 1).
 export const KARTEN_FORMAT = 3;
 const BREITE_MM_STANDARD = 63; // Druckspezifikation 63 × 88 mm
+// Fassung im Link (?f= bzw. Pfad …/<code>/<buchstabe>)
+const FASSUNG_BUCHSTABE = { S: "schule", B: "firma", P: "public" };
 
 /* JSON frisch holen (no-store: Safari
    cached jede Datei einzeln, eine alte Karte soll nie an neuer Engine hängen). */
@@ -74,14 +82,26 @@ export async function ladeKarte(params) {
   const ids = liste.filter((k) => k.aktiv !== false).map((k) => k.id);
   const kartenHinweis = " (Parameter ?k, Katalog: " + KATALOG_URL.slice(2) + ")";
 
-  const k = (params.get("k") || "").trim();
-  // Fassung aus der Kartennummer: Nummer allein
-  // = Schule, Nummer + B = Business ("firma"), Nummer + P = Public (Buchstabe
-  // groß oder klein), z. B. 001 · 001B · 001P. Karten mit Namen statt Nummer
-  // (Testkarten demo, rig) kennen kein Suffix und bleiben "firma".
-  const nr = /^(\d+)([pPbB])?$/.exec(k);
-  let id = nr ? nr[1] : k;
-  let fassung = !nr ? "firma" : !nr[2] ? "schule" : /[pP]/.test(nr[2]) ? "public" : "firma";
+  const k = (params.get("k") || "").trim().toUpperCase();
+  const fParam = (params.get("f") || "").trim().toUpperCase();
+  if (fParam && !FASSUNG_BUCHSTABE[fParam]) {
+    return { error: "Unbekannte Fassung „" + fParam + "“", ids, hinweis: " (Parameter ?f: S, B oder P)" };
+  }
+  // Karte zum Code: zuerst die Id (= Ordner, Code im Kurzlink), sonst die alte
+  // Nummer bzw. der alte Name aus "nr" — dort trägt die Nummer die Fassung als
+  // Buchstaben (001 · 001B · 001P), ein alter Name (demo) war Firmenfassung.
+  let eintrag = k ? liste.find((e) => String(e.id).toUpperCase() === k) : null;
+  let fassung = "schule";
+  if (eintrag) {
+    if (!/^\d/.test(eintrag.id)) fassung = "firma";
+  } else if (k) {
+    const alt = /^(\d+)([PB])?$/.exec(k);
+    eintrag = liste.find((e) => typeof e.nr === "string" && e.nr.toUpperCase() === (alt ? alt[1] : k)) || null;
+    fassung = !alt ? "firma" : !alt[2] ? "schule" : alt[2] === "P" ? "public" : "firma";
+    if (!eintrag) return { error: "Unbekannte Karte „" + k + "“", ids, hinweis: kartenHinweis };
+  }
+  if (fParam) fassung = FASSUNG_BUCHSTABE[fParam];
+  let id = eintrag ? eintrag.id : null;
   let roh = null, druckDesign = null;
 
   // Testdrucke: deren QR-Codes tragen
@@ -98,9 +118,9 @@ export async function ladeKarte(params) {
     if (!id) return { error: "Unbekannte Testkarte „" + druck + "“", ids, hinweis: " (Parameter ?karte = Design-Id eines Testdrucks in daten.json)" };
   }
 
-  if (!id) id = window.__LOKAL ? ids[0] : null;
+  if (!id && window.__LOKAL) { id = ids[0]; fassung = "firma"; }
   if (!id) return { keineKarte: true, ids };
-  const eintrag = liste.find((k) => k.id === id);
+  eintrag = liste.find((e) => e.id === id);
   if (!eintrag) return { error: "Unbekannte Karte „" + id + "“", ids, hinweis: kartenHinweis };
   if (eintrag.aktiv === false) return { error: "Karte „" + id + "“ ist nicht mehr verfügbar", ids, hinweis: kartenHinweis };
 
@@ -120,7 +140,7 @@ export async function ladeKarte(params) {
       KARTEN_FORMAT + " — Seite neu laden", ids: [] };
   }
   // Relative Pfade gegen den Kartenordner auflösen
-  const basis = new URL(ordner, location.href);
+  const basis = new URL(ordner, document.baseURI);
   const abs = (p) => (typeof p === "string" && p ? new URL(p, basis).href : p);
   // Rig V2: "figur" = Pfad der figur.json im Kartenordner
   if (typeof roh.figur !== "string") return { error: "Karte „" + id + "“: \"figur\" muss der Pfad einer figur.json sein", ids: [] };
