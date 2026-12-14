@@ -7,7 +7,6 @@
    ============================================================================= */
 import { TYPO, FACE, IDLE, ACT, CHOREO, SCENE, STAB, GYRO, ACTFX, SOUND, applyTuning } from "./config.js";
 import { syncCssVars } from "./questionMenu.js";
-import { applyNodAxis } from "./rig.js";
 import { sound } from "./sound.js";
 
 const ALL = { TYPO, FACE, IDLE, ACT, CHOREO, SCENE, STAB, GYRO, ACTFX, SOUND };
@@ -28,7 +27,6 @@ export class DevPanel {
 
   schema() {
     const rebuild = () => this.bubble.rebuild();
-    const nod = () => applyNodAxis(this.nodes);
     return [
       { g: "Choreographie", items: [
         { o: CHOREO, k: "requireTap", l: "Aktivier-Tap nötig", bool: true },
@@ -73,9 +71,6 @@ export class DevPanel {
         { o: IDLE, k: "walkFrequency", l: "Watschel-Frequenz", min: 0.2, max: 6, step: 0.1 },
         { o: IDLE, k: "walkRollMax", l: "Watschel-Kippen", min: 0, max: 0.6, step: 0.01 },
         { o: IDLE, k: "stepSquash", l: "Schritt-Squash", min: 0, max: 0.25, step: 0.005 },
-        { o: IDLE, k: "headLookMax", l: "Kopf-Drehung max", min: 0, max: 1.2, step: 0.02 },
-        { o: IDLE, k: "headPitchMax", l: "Kopf-Nick max", min: 0, max: 0.8, step: 0.02 },
-        { o: SCENE, k: "headNodAxis", l: "Nick-Achse Höhe", min: 0, max: 0.4, step: 0.005, on: nod },
         { o: IDLE, k: "bopHoldMin", l: "Ruhe-Pause min (s)", min: 0.2, max: 8, step: 0.1 },
         { o: IDLE, k: "bopHoldMax", l: "Ruhe-Pause max (s)", min: 0.2, max: 10, step: 0.1 },
         { o: IDLE, k: "actionMin", l: "Aktions-Dauer min (s)", min: 0.2, max: 6, step: 0.1 },
@@ -84,7 +79,6 @@ export class DevPanel {
         { o: IDLE, k: "faceCamLerp", l: "Face-Cam Tempo", min: 0.01, max: 0.5, step: 0.01 },
         { o: IDLE, k: "markerWidth", l: "Lauffeld Breite", min: 0.01, max: 0.3, step: 0.005 },
         { o: IDLE, k: "markerHeight", l: "Lauffeld Tiefe", min: 0.01, max: 0.3, step: 0.005 },
-        { o: IDLE, k: "footFraction", l: "Fußbreite (Anteil Leinwand)", min: 0, max: 1, step: 0.01 },
       ]},
       { g: "Aktivierung (Karten-FX)", items: [
         { o: ACTFX, k: "markerSize", l: "Marker-Größe (Kartenbreite)", min: 0.05, max: 0.4, step: 0.01, on: () => this.fx?.applySizes() },
@@ -273,7 +267,6 @@ export class DevPanel {
   applyAll() {
     this.bubble.rebuild();
     syncCssVars();
-    applyNodAxis(this.nodes);
     sound.applyTheme();  // deckt localStorage-Load, Preset-Load, Import, Reset ab
     sound.applyVolume();
   }

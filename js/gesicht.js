@@ -5,8 +5,8 @@
    Bewegung, springen direkt) und Mund (Ruhemund des Ausdrucks, beim Reden im
    Wechsel mit „offen"). Der Ausdruck kommt aus dem Dialog-Tag (js/ausdruck.js).
 
-   Gleiche Schnittstelle wie der FaceAnimator der Legacy-Figur (setTalking,
-   tick, holdFace, showFace, talking, blinkActive), dazu setAusdruck(tag).
+   Schnittstelle: setTalking, tick, holdFace, showFace, talking, blinkActive,
+   setAusdruck(tag) (bis Build 124 dieselbe wie der FaceAnimator der Legacy-Figur).
    Besitzt Blick und Kopfgesten und tickt sie mit: im Render-Loop steht dieser
    Tick NACH IdleWander (experience.js), die Gesten addieren sich also auf die
    Kopfhaltung des Wanderns.
@@ -66,7 +66,7 @@ export class Gesicht {
     this.setAusdruck("neutral");
     this.apply();
   }
-  showFace() { this.apply(); } // Schnittstelle des Legacy-FaceAnimators (figureJump.js)
+  showFace() { this.apply(); } // figureJump.js
   randBlinkInterval() {
     return rand(FACE.blinkIntervalMin, FACE.blinkIntervalMax) * (this.zeile.blinzeln || 1);
   }

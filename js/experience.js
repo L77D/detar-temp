@@ -20,7 +20,6 @@
    ============================================================================= */
 import { STAB, CHOREO, poseFor } from "./config.js";
 import { buildRig } from "./rig.js";
-import { FaceAnimator } from "./faceAnimator.js";
 import { Gesicht } from "./gesicht.js";
 import { SpeechBubble } from "./speechBubble.js";
 import { IdleWander } from "./idleWander.js";
@@ -44,7 +43,7 @@ export function benoetigtePosen(card) {
   for (const q of card.questions ?? []) tags.push(q.tag);
   for (const a of card.asks ?? []) { tags.push(a.tag); for (const o of a.options ?? []) tags.push(o.tag); }
   for (const r of card.reentry?.rules ?? []) tags.push(r.tag);
-  const out = new Set(["neutral", "idle"]);
+  const out = new Set(["neutral"]);
   for (const t of tags) if (t) out.add(poseFor(t, posen));
   if (out.has("reden")) out.add("reden2");
   return [...out];
@@ -95,12 +94,11 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
   // Rig V2: nur die Körper laden, die der Dialog der Karte braucht (Grafikspeicher)
   const nodes = buildRig(worldRoot, card.figur, { posen: benoetigtePosen(card) });
 
-  // Rig V2 (Build 114): Gesicht in Kanälen mit Blick und Kopfgesten; Figuren im
-  // Format 2 behalten den FaceAnimator mit drei ganzen Gesichtern
-  const faceAnim = nodes.v2 ? new Gesicht(nodes) : new FaceAnimator(nodes);
+  // Rig V2 (Build 114): Gesicht in Kanälen mit Blick und Kopfgesten
+  const faceAnim = new Gesicht(nodes);
   const bubble = new SpeechBubble(nodes, frame);
   const wander = new IdleWander(nodes, frame);
-  if (nodes.v2) wander.blick = faceAnim.blick; // Umschauen: Augen zuerst, Kopf folgt (E29)
+  wander.blick = faceAnim.blick; // Umschauen: Augen zuerst, Kopf folgt (E29)
   const activation = new ActivationAnim(nodes);
   const fx = new ActivationFX(worldRoot);
   const pop = new PosenPop(nodes); // Pop beim Posenwechsel (Build 116)
@@ -130,7 +128,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
 
   /* ---- Tap-Auswertung (Strahl aus js/tapInput.js) ------------------------ */
   const jump = new FigureJump({ nodes, wander, face: faceAnim });
-  const figureMeshes = nodes.tapMeshes; // Körper + Kopf (+ Gesichter im Format 2), rig.js
+  const figureMeshes = nodes.tapMeshes; // Körper + Kopf, rig.js
   function handleTap(ray) {
     // Karte verloren (Szene ausgeblendet): kein Tap (2026-10-28, Build 112).
     // Der Raycaster prüft visible nicht, Tap-Plane und Figur stehen an der
