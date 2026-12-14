@@ -30,6 +30,7 @@
    relativ zum Kartenordner und werden hier zu absoluten URLs aufgelöst.
    ============================================================================= */
 import { prepareCard, FASSUNGEN } from "./edition.js";
+import { EXPORT_VERSION } from "./config.js";
 
 export const KARTEN_DIR = "./karten/";
 const KATALOG_URL = KARTEN_DIR + "katalog.json";
@@ -107,7 +108,8 @@ export async function ladeKarte(params) {
   // Testdrucke: deren QR-Codes tragen
   // ?karte=<design> (z. B. ?karte=p01) statt ?k — gedruckt, also nicht änderbar.
   // Gesucht wird das Design in den aktiven Karten; Fassung = "fassung" des Designs.
-  const druck = !id && (params.get("karte") || "").trim().toLowerCase();
+  // Export-Version (config.js → EXPORT_VERSION): keine Testdruck-Links.
+  const druck = !id && !EXPORT_VERSION && (params.get("karte") || "").trim().toLowerCase();
   if (druck) {
     for (const kid of ids) {
       let daten;
