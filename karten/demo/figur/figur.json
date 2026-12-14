@@ -1,0 +1,103 @@
+{
+  "leinwand": [
+    768,
+    1152
+  ],
+  "rig": {
+    "fuss": [
+      384,
+      1151.297
+    ],
+    "hals": [
+      384,
+      431.796
+    ],
+    "nickAchse": 143.796,
+    "blase": {
+      "x": 384,
+      "ueber": 157.716,
+      "skalierung": 1.0569890223828002
+    },
+    "fussbreite": 0.62,
+    "kopfGrenzen": {
+      "drehen": 28.648,
+      "nicken": 20.054
+    },
+    "gesichtsmitte": 384,
+    "augen": {
+      "mitte": [
+        384,
+        192.73
+      ],
+      "bereich": [
+        0,
+        0
+      ]
+    }
+  },
+  "ebenen": {
+    "koerper_neutral": {
+      "bild": "body_idle.webp",
+      "rect": [
+        0,
+        0,
+        768,
+        1152
+      ]
+    },
+    "koerper_affirm": {
+      "bild": "body_react_affirm.webp",
+      "rect": [
+        0,
+        0,
+        768,
+        1152
+      ]
+    },
+    "koerper_think": {
+      "bild": "body_react_think.webp",
+      "rect": [
+        0,
+        0,
+        768,
+        1152
+      ]
+    },
+    "kopf": {
+      "bild": "head.webp",
+      "rect": [
+        0,
+        -10.83,
+        768,
+        1152
+      ]
+    },
+    "augen_neutral": {
+      "bild": "face_neutral.webp",
+      "rect": [
+        0,
+        -7.27,
+        768,
+        1152
+      ]
+    },
+    "augen_zu": {
+      "bild": "face_blink.webp",
+      "rect": [
+        0,
+        -7.27,
+        768,
+        1152
+      ]
+    },
+    "mund_offen": {
+      "bild": "face_talk.webp",
+      "rect": [
+        0,
+        -7.27,
+        768,
+        1152
+      ]
+    }
+  }
+}
