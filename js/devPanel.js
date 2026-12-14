@@ -15,11 +15,10 @@ const LS_KEY = "detar-dev-tuning-v1";
 const PRESET_KEY = "detar-dev-presets-v1";
 
 export class DevPanel {
-  constructor({ bubble, nodes, controller, timeline, fx }) {
+  constructor({ bubble, nodes, controller, fx }) {
     this.bubble = bubble;
     this.nodes = nodes;
     this.controller = controller;
-    this.timeline = timeline;
     this.fx = fx;
     this.start = JSON.parse(JSON.stringify(snapshot())); // „Zurücksetzen"-Stand
     this.loadLocal();
@@ -170,8 +169,6 @@ export class DevPanel {
       <div class="row"><select id="devPresetSel" style="flex:2"></select>
         <button id="devPresetSave">💾</button><button id="devPresetDel">✕</button></div>
       <div class="row"><button id="devReset">Zurücksetzen (Startwerte)</button></div>
-      ${this.timeline?.hasStudio ? `<div class="row"><button id="devTlPlay">▶ Timeline</button>
-        <button id="devTlExport">Timeline exportieren</button></div>` : ""}
     `;
     panel.appendChild(bar);
 
@@ -216,10 +213,6 @@ export class DevPanel {
       if (!sel.value || !confirm(`Preset "${sel.value}" löschen?`)) return;
       const p = getPresets(); delete p[sel.value]; setPresets(p); this.refreshPresets("");
     };
-    if (this.timeline?.hasStudio && panel.querySelector("#devTlPlay")) {
-      panel.querySelector("#devTlPlay").onclick = () => this.timeline.play();
-      panel.querySelector("#devTlExport").onclick = () => this.timeline.exportState();
-    }
     this.panel = panel;
     this.refreshPresets("");
   }

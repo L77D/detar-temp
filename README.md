@@ -35,9 +35,11 @@ gleiche gedruckte DEMO-Karte scannen).
 - Public-Fassung: `?k=demoP` gibt es nicht (der Alias gilt nur hinter Ziffern);
   bei Bedarf ein zweites Design mit `"fassung": "public"` anlegen.
 - QR-Code zum Link: `karten.html` im Browser öffnen.
-- Anderes Kartenbild per `&d=<design>` (kurz für `&design=`, das weiter gilt;
-  2026-12-04), z. B. Karte 001 auf dem Testdruck P05: `?k=001&d=p05` (Schule) oder
+- Anderes Kartenbild per `&d=<design>` (die Langform `&design=` ist seit
+  Build 124 raus), z. B. Karte 001 auf dem Testdruck P05: `?k=001&d=p05` (Schule) oder
   `?k=001B&d=p05` (Business).
+- Export-Schalter (Build 124): `js/config.js` → `export const EXPORT_VERSION = false;`. Auf `true` gesetzt (nur im Export für Studio2B) zählen `?dev` und `?tuning` nicht, devPanel.js und tuning.json werden nie geholt.
+- Seit Build 124 raus: `?tracker=`, `?gyrofrage`, `?timeline` (Theatre.js) und `&design=`.
 - Alles Weitere (Aufbau, URL-Parameter, Konventionen) steht in
   `L77D/v2tracker` → `CLAUDE.md` und `docs/`.
 

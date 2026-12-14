@@ -58,12 +58,8 @@ const FACE_Z0 = 0.002275570500326991;
    Maße und Pivots unten sind die Figuren-Vorlage (für alle Karten gleich). */
 export function buildRig(parent, figur, opts) {
   if (figur.v2) return buildRigV2(parent, figur, opts);
-  // BeatRoot: neutraler Wrapper für AUTORISIERTE Animationen (Theatre.js-
-  // Timeline). Behaviors fassen nur FigureRoot an, die Timeline nur BeatRoot —
-  // beide addieren sich, ohne sich in die Quere zu kommen.
-  const BeatRoot = new THREE.Group();
-  parent.add(BeatRoot);
-
+  // (Bis Build 123 hing FigureRoot unter einem leeren BeatRoot für die
+  // Theatre.js-Timeline; die ist seit Build 124 raus.)
   const FigureRoot = new THREE.Group();
   // Höhe UND Scale mit figureScale: die Füße (Unterkante BodyPivot) liegen bei
   // y = 0.0624 − 0.4898 · 0.1276 ≈ 0 nur, wenn beide gleich skaliert werden.
@@ -72,7 +68,7 @@ export function buildRig(parent, figur, opts) {
   const fs = SCENE.figureScale ?? 1, fg = SCENE.figurGroesse ?? 1; // fg: nur die Figur (Build 116)
   FigureRoot.position.set(0, 0.06241394743147513 * fs * fg, 0);
   FigureRoot.scale.setScalar(0.12759215518606418 * fs * fg); // Szenengröße s. SCENE.figureScale
-  BeatRoot.add(FigureRoot);
+  parent.add(FigureRoot);
 
   const BodyPivot = new THREE.Group();
   BodyPivot.position.set(0, -0.4897775782082088, 0);
@@ -105,7 +101,7 @@ export function buildRig(parent, figur, opts) {
   HeadNod.add(FaceNeutral, FaceBlink, FaceTalk);
 
   const nodes = {
-    BeatRoot, FigureRoot, BodyPivot, HeadPivot, HeadNod, Head,
+    FigureRoot, BodyPivot, HeadPivot, HeadNod, Head,
     bodies,
     FaceNeutral, FaceBlink, FaceTalk,
   };
@@ -145,7 +141,7 @@ export function applyNodAxis(nodes) {
    auf der Leinwand. Gelenke stehen in Leinwand-Pixeln, Zuschnitt und Gelenke
    passen deshalb immer zusammen.
 
-   BeatRoot → FigureRoot (Füße = Standpunkt, y 0) → BodyPivot → Körper je Pose
+   FigureRoot (Füße = Standpunkt, y 0) → BodyPivot → Körper je Pose
    + HeadPivot (Hals, Drehen) → HeadNod (Nick-Achse) → kopf, Maske, FaceRoot
    (EyesRoot mit augen_*, brauen_l/r, mund_*), kopf_hinten, kopf_vorne;
    BubbleRoot unter FigureRoot.
@@ -212,10 +208,8 @@ function buildRigV2(parent, figur, opts) {
   const H = rig.leinwand[1];
   const brauchtPose = opts && opts.posen ? new Set(opts.posen) : null;
 
-  const BeatRoot = new THREE.Group();
-  parent.add(BeatRoot);
   const FigureRoot = new THREE.Group();
-  BeatRoot.add(FigureRoot);
+  parent.add(FigureRoot);
   const BodyPivot = new THREE.Group();
   FigureRoot.add(BodyPivot);
 
@@ -283,7 +277,7 @@ function buildRigV2(parent, figur, opts) {
 
   const nodes = {
     v2: true, rig,
-    BeatRoot, FigureRoot, BodyPivot, HeadPivot, HeadNod, Head, FaceRoot, EyesRoot, BubbleRoot,
+    FigureRoot, BodyPivot, HeadPivot, HeadNod, Head, FaceRoot, EyesRoot, BubbleRoot,
     bodies, eyes, brows, mouths, maske, KopfHinten, KopfVorne,
     tapMeshes: [...Object.values(bodies), Head],
   };

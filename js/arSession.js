@@ -25,7 +25,7 @@
    ============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";
 import { SCENE, CAM } from "./config.js";
-import { waehleTracker, baueTracker } from "./trackerWahl.js";
+import { Tracker8lerp } from "./tracker8lerp.js";
 import { buildExperience } from "./experience.js";
 import { buildSupport } from "./supportUI.js";
 import { SceneFade } from "./sceneFade.js";
@@ -53,10 +53,6 @@ function hasWasmSimd() {
 }
 const PARAMS = new URLSearchParams(location.search);
 const NOSIMD = PARAMS.has("nosimd");
-// Tracker-Variante (Build 92, js/trackerWahl.js): ?tracker=<name>, sonst
-// STAB.tracker aus config.js. Erst beim Start ausgewertet, damit loadTuning
-// (tuning.json, ?dev) den Standard noch überschreiben kann.
-export const trackerWahl = () => waehleTracker(PARAMS);
 const ENGINE_SIMD = !NOSIMD && hasWasmSimd();
 export const ENGINE_VARIANT = ENGINE_SIMD ? "SIMD" : (NOSIMD ? "nicht-SIMD (?nosimd)" : "nicht-SIMD (Fallback)");
 export const XR_ENGINE_URL = ENGINE_SIMD ? "./vendor/8thwall/xr.js" : "./vendor/8thwall-nosimd/xr.js";
@@ -141,7 +137,7 @@ async function loadTargetData(card, design) {
      gyro           GyroFusion aus der Start-Geste (iOS-Permission) oder null
      log            Konsole nur in Entwickler-Sessions
      StatsOverlay   Klasse (nur mit ?stats geladen) oder null
-     attachDevTools (exp) → Dev-Panel/Timeline nachladen (main.js, nur ?dev/?timeline)
+     attachDevTools (exp) → Dev-Panel nachladen (main.js, nur ?dev)
    -------------------------------------------------------------------------- */
 export async function startAR(ctx) {
   const container = el("ar-container");
@@ -331,10 +327,8 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
       camera.add(stabRoot);
       poseTarget = new THREE.Group();
       fade = new SceneFade(stabRoot);
-      const wahl = trackerWahl();
-      if (wahl.warnung) console.warn("DETAR", wahl.warnung);
-      stab = baueTracker(wahl.Klasse, anchor, poseTarget, gyro);
-      log("DETAR Tracker:", wahl.name, "·", wahl.beschreibung);
+      // Tracker 8lerp (js/tracker8lerp.js): Messung + Lerp/Slerp + Schiedsrichter.
+      stab = new Tracker8lerp(poseTarget, gyro);
 
       // Karten-Frame unter dem stabRoot: X = rechts, Y = hoch von der Karte,
       // Z = zur Karten-Unterkante. (+90° X: Anchor-Z "aus dem Bild" wird zu Y.)
@@ -345,7 +339,7 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
 
       // ?stats — Live-Diagnose am Gerät (Tracking/Gyro/Jitter in Zahlen)
       stats = StatsOverlay
-        ? new StatsOverlay(poseTarget, stab, gyro, { getVideo: () => video, renderer, camera, card, engine: ENGINE_VARIANT, design, tracker: wahl.name + " · " + wahl.beschreibung })
+        ? new StatsOverlay(poseTarget, stab, gyro, { getVideo: () => video, renderer, camera, card, engine: ENGINE_VARIANT, design })
         : null;
 
       exp = buildExperience({

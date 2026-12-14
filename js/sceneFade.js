@@ -2,12 +2,12 @@
    DETAR — SceneFade: Szene weich ein-/ausblenden statt hart schalten (Build 99,
    Michael 2026-10-12: „bei Tracking lost darf das Bild nicht hart abbrechen").
 
-   Der Tracker (alt/neu/8roh) entscheidet weiter selbst, WANN die Figur weg
+   Der Tracker (js/tracker8lerp.js) entscheidet weiter selbst, WANN die Figur weg
    soll (Haltezeit, Gyro-Brücke) — er schreibt in einen Proxy außerhalb der
    Szene (arSession.js → poseTarget), dessen `visible` hier nur noch der Wunsch
    ist. SceneFade macht daraus eine Deckkraft-Rampe (CHOREO.lostFadeMs /
-   foundFadeMs) und schaltet `root.visible` erst bei 0 ab. Der Tracker-Vertrag
-   (trackerWahl.js) und der Goldstandard bleiben unberührt.
+   foundFadeMs) und schaltet `root.visible` erst bei 0 ab. Die Schnittstelle
+   des Trackers und sein Goldstandard bleiben unberührt.
 
    Deckkraft: Figur, Blase und Marker haben je eigene Materialien. Pro Frame:
    begin() schreibt die Basis-Deckkraft zurück (Module wie activationFX setzen

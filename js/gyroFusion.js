@@ -14,8 +14,8 @@
    Kamera geht's nicht" trotz Erlauben). Jetzt wird nur noch der Listener
    gesetzt: Android liefert Events frei, iOS ohne Erlaubnis gar keine →
    getOrientation() bleibt null und der Schiedsrichter nimmt Bildschirm-oben
-   als Referenz (Q_SCREEN_UP). Nur zum Messen am iPhone (?gyrofrage) fragt
-   enable({ fragen: true }) wie früher.
+   als Referenz (Q_SCREEN_UP). (Die Mess-Abfrage ?gyrofrage ist seit
+   Build 124 raus.)
 
    Frames: W3C-Gerätekoordinaten (X rechts, Y Bildschirm-oben, Z aus dem
    Display) entsprechen im Portrait exakt dem three.js-Kamera-Frame der
@@ -55,15 +55,9 @@ export class GyroFusion {
     this._onEvent = (e) => this.handle(e);
   }
 
-  /* Listener setzen. fragen: true = iOS-Permission anfragen (nur ?gyrofrage;
-     MUSS dann aus der User-Geste heraus laufen). Standard: keine Abfrage. */
-  async enable({ fragen = false } = {}) {
+  /* Listener setzen, ohne iOS-Abfrage. */
+  enable() {
     try {
-      if (fragen && typeof DeviceOrientationEvent !== "undefined" &&
-          typeof DeviceOrientationEvent.requestPermission === "function") {
-        const r = await DeviceOrientationEvent.requestPermission();
-        if (r !== "granted") return false;
-      }
       window.addEventListener("deviceorientation", this._onEvent, true);
       this.enabled = true;
       return true;
