@@ -18,8 +18,7 @@ export class ActivationAnim {
     this.outSec = 0.5;
     this.element = nodes.FigureRoot;
   }
-  /* Echte Start-Scale einmal erfassen (vor dem ersten Verstecken) — bis Build
-     110 stand der Block dreimal (prime/play/playOut). */
+  /* Echte Start-Scale einmal erfassen (vor dem ersten Verstecken). */
   captureScale() {
     if (this.scaleCaptured) return;
     this.baseScale.copy(this.element.scale);
@@ -37,7 +36,7 @@ export class ActivationAnim {
     this.baseRotY = this.element.rotation.y;
     this.captureScale();
     this.element.scale.set(0, 0, 0);
-    // Ein laufendes Einklappen abbrechen (2026-10-28, Build 112): Tap auf
+    // Ein laufendes Einklappen abbrechen (2026-10-28): Tap auf
     // „Tipp auf die Karte" während playOut ließ collapsing stehen — tick()
     // klappte weiter ein, meldete „fertig" und die Figur blieb auf Scale 0.
     this.collapsing = false;

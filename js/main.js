@@ -1,11 +1,10 @@
 /* =============================================================================
    DETAR — App-Boot: Splash → Start-Geste → AR-Sitzung oder Desktop-Modus.
 
-   Seit Refactoring Stufe 3b (Build 87) ist main.js nur noch der Boot: URL-
-   Flags, Vorabprüfung, Karte laden, Splash befüllen, Start-Geste (Sound,
-   Gyro-Permission), Fehlerpfade, Dev-Werkzeuge. Die Arbeit liegt in Modulen:
+   main.js ist nur der Boot: URL-Flags, Vorabprüfung, Karte laden, Splash befüllen, Start-Geste (Sound,
+   Gyro-Listener), Fehlerpfade, Dev-Werkzeuge. Die Arbeit liegt in Modulen:
    • js/arSession.js   — 8th-Wall-Engine (SIMD-Wahl, Lazy-Load), Kamera-
-                         Pipeline, Bildpose → Rohpose des PoseStabilizers,
+                         Pipeline, Bildpose → Rohpose des Trackers,
                          Karte-verloren-Hinweis (startAR, preloadEngine)
    • js/experience.js  — gemeinsamer Szenen-Aufbau beider Modi: Rig, Behaviors,
                          Sprechblase, Menü, CardController, Tap-Auswertung,
@@ -32,32 +31,29 @@ import { startAR, preloadEngine, ENGINE_VARIANT, XR_ENGINE_URL } from "./arSessi
 import { el } from "./util.js";
 
 const params = new URLSearchParams(location.search);
-// (tools/build-lokal-prototyp.py patcht die Zeilen DESKTOP_MODE / DEV_MODE — Wortlaut halten)
 const DESKTOP_MODE = params.has("desktop");
-// Fassung (Build 116, Michael 2026-12-04): Kartennummer allein = Schule,
-// + B = Business ("firma"), + P = Public (?k=001 · ?k=001B · ?k=001P; das P
-// seit Build 75). Nur Business hat Firmenlogo/-name im Splash und die
+// Fassung (Entscheidung 2026-12-04): Kartennummer allein = Schule,
+// + B = Business ("firma"), + P = Public (?k=001 · ?k=001B · ?k=001P).
+// Nur Business hat Firmenlogo/-name im Splash und die
 // Link-Frage im Dialog (js/edition.js). Bestimmt der Kartenlader
 // (resolved.fassung); steht in der Query, bleibt also beim Neuladen und bei
 // „Link kopieren" erhalten.
 let FASSUNG = "firma";
 // Debug NUR per URL (?debug) — bewusst kein Config-Key dafür (ein Leftover
-// aus Tuning-Sessions soll nie live erscheinen; SCENE.debug seit Build 61 weg).
+// aus Tuning-Sessions soll nie live erscheinen).
 const DEBUG_MODE = params.has("debug");
 const DEV_MODE = params.has("dev");           // Tuning-Panel (Regler)
 // Export-Version (config.js → EXPORT_VERSION): ?dev und ?tuning zählen nicht.
 const DEV = DEV_MODE && !EXPORT_VERSION;
 const TUNING = !EXPORT_VERSION && (DEV_MODE || params.has("tuning"));
-// Konsolen-Ausgaben + window.__detar nur in Entwickler-Sessions (2026-09-15;
-// vorher landeten Firmenname/Fragenzahl in jeder Nutzer-Konsole).
+// Konsolen-Ausgaben + window.__detar nur in Entwickler-Sessions.
 const DEV_LOG = DEV || DEBUG_MODE || params.has("stats");
 const log = (...a) => { if (DEV_LOG) console.log(...a); };
 
-// Kontext für die Module (gefüllt in boot()): Karte (Content) kommt seit
-// Build 63 aus karten/<id>/daten.json + dialog.json (js/kartenLader.js,
-// ?k=<id>) — bis Build 62 statischer Import einer Kartendatei. `design` =
+// Kontext für die Module (gefüllt in boot()): Karte (Content) kommt aus
+// karten/<id>/daten.json + dialog.json (js/kartenLader.js, ?k=<id>). `design` =
 // gewähltes Kartenbild fürs Tracking (?d). `gyro` wird in der START-Geste
-// angelegt (iOS-Permission). Dev-Module werden NUR mit ihrem URL-Flag geladen
+// angelegt. Dev-Module werden NUR mit ihrem URL-Flag geladen
 // (kein Byte davon im Normalfall): ?debug → debugOverlay.js · ?stats →
 // statsOverlay.js · ?dev → devPanel.js · ?desktop → desktopMode.js (+ phoneFrame.js)
 const ctx = {
@@ -81,7 +77,7 @@ async function boot() {
   // bleibt aus — statt einer leeren Seite nach dem Klick (Target-404).
   const resolved = await ladeKarte(params);
   FASSUNG = resolved.fassung || "firma";
-  // Ohne ?k startet keine Karte (Build 74): Auffang-Seite statt Splash —
+  // Ohne ?k startet keine Karte: Auffang-Seite statt Splash —
   // Vorrang vor der Vorabprüfung, denn ohne Karte gibt es nichts zu starten.
   if (resolved.keineKarte) {
     document.body.classList.add("keine-karte");
@@ -129,7 +125,7 @@ async function boot() {
   // Firmenlogo nur, wenn die Karte eines mitbringt — sonst der Name als Text.
   // Schule und Public: der ganze Block „bei + Logo/Firma" bleibt weg
   // (body.ohne-firma; body.public zusätzlich nur bei Public — der Public-Splash
-  // wird noch gestaltet, Michael 2026-09-09).
+  // wird noch gestaltet, Entscheidung 2026-09-09).
   const logoImg = el("companyLogo"), companyText = el("companyText");
   if (FASSUNG !== "firma") {
     document.body.classList.add("ohne-firma");
@@ -150,17 +146,14 @@ async function boot() {
   btn.disabled = false;
   btn.addEventListener("click", async () => {
     btn.disabled = true; // Spinner während Kamera/Tracking hochfahren
-    // Sound MUSS in der User-Geste initialisiert werden (AudioContext-Unlock,
-    // gleiche Regel wie die Gyro-Permission) — VOR allen awaits.
+    // Sound MUSS in der User-Geste initialisiert werden (AudioContext-Unlock) — VOR allen awaits.
     sound.init();
     sound.uiTap();
     // Gyro-Lage (nur Referenz „oben" für den Schiedsrichter): Listener setzen,
-    // KEINE iOS-Bewegungsabfrage mehr (2026-10-28, Build 113, Michael) — bis
-    // Build 112 kam hier DeviceOrientationEvent.requestPermission(), parallel
-    // zur Kamera-Abfrage; auf zwei iPhones ohne gespeicherte Erlaubnis endete
-    // das in „Ohne Kamera geht's nicht", obwohl „Zulassen" getippt war. Ohne
-    // Erlaubnis liefert iOS keine Events → Bildschirm-oben (js/poseArbiter.js).
-    // (Die Mess-Abfrage ?gyrofrage ist seit Build 124 raus.)
+    // KEINE iOS-Bewegungsabfrage (Entscheidung 2026-10-28): parallel zur
+    // Kamera-Abfrage endete sie auf iPhones in „Ohne Kamera geht's nicht".
+    // Ohne Erlaubnis liefert iOS keine Events → Bildschirm-oben
+    // (js/poseArbiter.js).
     if (!DESKTOP_MODE && GYRO.enabled && !params.has("nogyro")) {
       ctx.gyro = new GyroFusion();
       ctx.gyro.enable();
@@ -212,8 +205,7 @@ function geraetKurz() {
 
 /* --------------------------------------------------------------------------
    Dev-Werkzeuge: Tuning-Panel — NUR mit ?dev. Aufrufer: arSession.js (onStart)
-   und desktopMode.js, über ctx.attachDevTools. (Die Theatre.js-Timeline
-   ?timeline ist seit Build 124 raus.)
+   und desktopMode.js, über ctx.attachDevTools.
    -------------------------------------------------------------------------- */
 async function attachDevTools(exp) {
   if (!DEV) return;

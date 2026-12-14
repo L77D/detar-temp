@@ -1,6 +1,5 @@
 /* =============================================================================
-   DETAR — Dev-Panel (?dev): das Tuning-Panel des Lokal-Prototyps, direkt in
-   der App. Regler schreiben LIVE in die echten Config-Objekte; „tuning.json
+   DETAR — Dev-Panel (?dev): Tuning-Panel direkt in der App. Regler schreiben LIVE in die echten Config-Objekte; „tuning.json
    exportieren" liefert exakt die Datei, die ins Repo-Root gehört — kein
    Rückkopier-Schritt mehr. Zustand wird in localStorage gehalten (nur im
    Dev-Modus geladen), Presets speicherbar.
@@ -98,9 +97,8 @@ export class DevPanel {
         { o: SOUND, k: "bubbleGapMs", l: "Anfangston Abstand (ms)", min: 15, max: 150, step: 5, on: () => sound.bubbleOpen() },
       ]},
       { g: "Tracking-Features an/aus (nur AR)", items: [
-        // Seit Build 111 nur die Schalter, die der Tracker 8lerp / die Szene lesen —
-        // die Nummern bleiben wie bis Build 110 (2/3/4/6/8/9 gehörten zum archivierten
-        // PoseStabilizer, s. archiv/tracker-varianten/)
+        // Nur die Schalter, die der Tracker 8lerp / die Szene lesen; die Nummern
+        // sind feste Kennungen (Lücken = entfernte Schalter)
         { o: STAB, k: "enabled", l: "1 Glättung (8lerp)", bool: true },
         { o: STAB, k: "nanGuard", l: "5 NaN-Schutz", bool: true },
         { o: GYRO, k: "enabled", l: "7 Gyro (Lage für den Schiedsrichter)", bool: true },
@@ -219,7 +217,7 @@ export class DevPanel {
     row.appendChild(lab);
     const apply = (v) => { it.o[it.k] = v; it.on?.(); this.saveLocal(); };
     if (it.bool) {
-      // Schalter (Booleans seit Build 89): Auswahl zeigt „ja"/„nein", schreibt true/false
+      // Schalter (Booleans): Auswahl zeigt „ja"/„nein", schreibt true/false
       const sel = document.createElement("select");
       for (const o of ["ja", "nein"]) sel.add(new Option(o, o));
       sel.value = anzeige(it);
@@ -285,7 +283,7 @@ export class DevPanel {
 function anzeige(it) { return it.bool ? (it.o[it.k] ? "ja" : "nein") : it.o[it.k]; }
 function snapshot() { return JSON.parse(JSON.stringify(ALL)); }
 /* Presets und localStorage-Stand über config.applyTuning: übersetzt alte
-   "ja"/"nein"-Presets (bis Build 88) in Booleans. */
+   "ja"/"nein"-Presets in Booleans. */
 function applySnapshot(s) { applyTuning(s); }
 function getPresets() {
   try { return JSON.parse(localStorage.getItem(PRESET_KEY)) || {}; } catch (e) { return {}; }

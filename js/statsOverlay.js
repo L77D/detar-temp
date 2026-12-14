@@ -1,19 +1,19 @@
 /* =============================================================================
    DETAR — StatsOverlay (?stats): Live-Diagnose am Gerät.
-   Zeigt Tracking-/Gyro-Status und — seit Build 62 (Handheld-Analyse,
-   docs/handheld-jitter-analyse.md) — Kennzahlen, die Tracking-Rauschen von
+   Zeigt Tracking-/Gyro-Status und Kennzahlen, die Tracking-Rauschen von
    Handbewegung trennen (js/jitterMetrics.js), über ein 5-s-Fenster:
      Takt      Vision-Hz, Render-fps, Messabstand p50/p95
      Rauschen  2. Differenz roh|stab in mm und Grad, nur neue Messungen
      Kopf      Messpunkt 1,5 Kartenbreiten über der Kartenmitte in Bildschirm-px:
                Rauschen roh|stab, Versatz Figur↔Karte, Lauf ohne Bild (px/s)
-     F2F       alte Frame-zu-Frame-Zahl (bis Build 61 „Jitter"), jetzt nur auf
+     F2F       Frame-zu-Frame-Zahl, nur auf
                neuen Messungen — enthält Handbewegung, taugt nur für F0/Stativ
      Modus     Anteil BEWEGT, Wechsel/10 s, Auslöser, Drift ÷ Schwelle
      Gyro      Drehrate des Handys, angewendete Deltas/s
    Knopf „Messung 10 s": friert die Kennzahlen über 10 s ein → „Kopieren"
    (Tabellenzeile mit Kopf, Tab-getrennt) und „Log ↓" (alle Tick-Proben als
-   JSON). Fall-Knopf F0–F4 = Messfälle aus dem Analyse-Dokument.
+   JSON). Fall-Knopf F0–F4 = Messfälle (Stativ, abgestützt, freihändig,
+   Schwenk, verdecken).
    ============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";
 import { GYRO, STAB } from "./config.js";
@@ -25,14 +25,13 @@ const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
 const _v = new THREE.Vector3();
 const _gq = new THREE.Quaternion();
-const WIN_MS = 5000;      // Anzeige-Fenster (CLAUDE.md: 3–5 s füllen lassen)
+const WIN_MS = 5000;      // Anzeige-Fenster (3–5 s füllen lassen)
 const CAPTURE_MS = 10000; // „Messung 10 s"
 const HEAD_KB = 1.5;      // fester Messpunkt über der Kartenmitte (≈ Kopfhöhe), Kartenbreiten
 const FAELLE = ["F0 Stativ", "F1 abgestützt", "F2 freihändig", "F3 Schwenk", "F4 verdecken"];
 
-// Toggle-Reihenfolge wie im Dev-Panel → Kennung in der Tabellenzeile. Seit
-// Build 111 nur die vier Schalter von 8lerp (1 · 5 · 7 · 10), Kennung „1111";
-// bis Build 110 zehn Stellen (PoseStabilizer, s. archiv/tracker-varianten/).
+// Toggle-Reihenfolge wie im Dev-Panel → Kennung in der Tabellenzeile: die
+// vier Schalter des Trackers (1 · 5 · 7 · 10), z. B. „1111".
 const toggleCode = () => [
   STAB.enabled, STAB.nanGuard, GYRO.enabled, STAB.gravityArbiter,
 ].map((v) => (v ? "1" : "0")).join("");
@@ -41,13 +40,12 @@ const fx = (v, d) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(d));
 
 export class StatsOverlay {
   /* stabRoot = poseTarget (Proxy des Trackers, s. arSession.js); die Rohpose
-     kommt über stab.snapshot().rawPos/rawQuat — bis Build 110 wurde zusätzlich
-     die anchor-Gruppe übergeben und nie gelesen. */
+     kommt über stab.snapshot().rawPos/rawQuat. */
   constructor(stabRoot, stab, gyro, env = null) {
     this.stabRoot = stabRoot;
     this.stab = stab;
     this.gyro = gyro;
-    this.env = env; // { getVideo, renderer } — Kamera-Auflösung + PixelRatio (Finding 1/2)
+    this.env = env; // { getVideo, renderer } — Kamera-Auflösung + PixelRatio
     // Versions-Check: version.js frisch vom Server holen (am Cache vorbei) und
     // mit dem LAUFENDEN Build vergleichen → „hab ich den neuesten Stand?"
     this.liveBuild = null;
@@ -66,7 +64,7 @@ export class StatsOverlay {
     this.gyroAng = 0;       // aufsummierter Gyro-Drehwinkel (Grad)
     this.gyroPrev = null;
     this.lastDom = 0;
-    // LAYOUT (2026-09-15, Michael: iPhone 12 mini, Panel nahm das ganze Bild ein):
+    // LAYOUT (Entscheidung 2026-09-15, damit das Panel auf kleinen Handys nicht das Bild füllt):
     // oben links unter der Safe-Area, links/rechts 8 px Rand, rechts Platz für den
     // ⚙-Dev-Knopf (top-right, ~70 px); Zeilen umbrechen (pre-wrap) statt über den
     // Rand zu laufen; 10-px-Monospace; Höhe auf 45 % des Bildschirms gedeckelt,
@@ -226,7 +224,7 @@ export class StatsOverlay {
   }
   tick() {
     const now = performance.now();
-    // Stabilizer-Zustand nur über snapshot() lesen (Stufe 3c): ein Objekt, pro Frame aktualisiert
+    // Tracker-Zustand nur über snapshot() lesen: ein Objekt, pro Frame aktualisiert
     const st = this.stab.snapshot();
     // Gyro-Drehrate: Winkel zwischen aufeinanderfolgenden Orientierungen
     // aufsummieren (misst die Handdrehung auch bei Toggle 7 aus)
@@ -247,7 +245,7 @@ export class StatsOverlay {
         };
         if (st.newMeas) {
           // Rohmessung nach Schiedsrichter, in Kartenbreiten (snapshot().rawPos
-          // liefert jede Variante so; bis Build 110 hing das an STAB.normalize)
+          // liefert der Tracker so)
           const r = st.rawPos;
           sample.rp = [r.x, r.y, r.z];
           sample.rq = [st.rawQuat.x, st.rawQuat.y, st.rawQuat.z, st.rawQuat.w];
@@ -276,7 +274,7 @@ export class StatsOverlay {
     const cam = v && v.videoWidth ? `${v.videoWidth}×${v.videoHeight}` : "—";
     const pr = this.env?.renderer ? this.env.renderer.getPixelRatio().toFixed(1) : "—";
     const arb = st.arb;
-    // Referenz „oben" in Klammern: Gyro (Erd-oben) oder Bildschirm (Kamera-+Y, Build 113)
+    // Referenz „oben" in Klammern: Gyro (Erd-oben) oder Bildschirm (Kamera-+Y)
     const quelle = arb.quelle === "gyro" ? " (Gyro)" : arb.quelle === "bildschirm" ? " (Bildschirm)" : "";
     const arbState = !STAB.gravityArbiter ? "AUS (Toggle)" : !arb.active ? "passiv" : (arb.flipped ? "GESPIEGELT→korrigiert" : "roh ok") + quelle;
     // Engine-Variante (2026-09-09): SIMD oder Nicht-SIMD-Fallback (arSession.js
@@ -286,7 +284,7 @@ export class StatsOverlay {
       : this.liveBuild === BUILD ? `v${BUILD} (aktuell)`
       : `v${BUILD} — v${this.liveBuild} LIVE → neu laden!`;
     this.el.textContent =
-      // Kompakt seit Build 62 (mehr Kennzahl-Zeilen, Panel ist auf 45 vh gedeckelt)
+      // Kompakt (viele Kennzahl-Zeilen, Panel ist auf 45 vh gedeckelt)
       `Track: ${st.tracking ? "FOUND" : "LOST"} · sichtbar: ${this.stabRoot.visible ? "ja" : "nein"} · Gyro: ${gy}\n` +
       `Cam: ${cam} PR: ${pr} · Build: ${build} · Engine: ${this.env?.engine ?? "—"}\n` +
       this.metricLines() +
@@ -294,8 +292,8 @@ export class StatsOverlay {
       // Pose-Flip-Diagnose (2026-09-15): Schiedsrichter-Zustand, Kippwinkel der
       // Kartennormale gegen die Sichtlinie, z-Anteil der Normale im Erdframe
       // (1 = senkrecht nach oben; negativ/klein bei Karte auf dem Tisch = die
-      // Engine liefert die gespiegelte Lösung), Zahl der Wechsel; dazu die bis
-      // Build 58 unsichtbaren automatischen Snaps und Scale-Re-Locks.
+      // Engine liefert die gespiegelte Lösung), Zahl der Wechsel; dazu Snaps und
+      // Scale-Re-Locks.
       `Flip: ${arbState}  Kipp ${(arb.tiltDeg ?? 0).toFixed(0)}°  n·up roh ${(arb.zRaw ?? 0).toFixed(2)} → gew. ${(arb.zChosen ?? 0).toFixed(2)}` +
       `  Flips ${st.flipCount}  Snaps ${st.snapCount}  Re-Lock ${st.relockCount}  NaN ${st.nanCount}\n` +
       // Karten-Kennung (2026-09-07): zeigt, welche Kartendatei der Browser
@@ -303,18 +301,18 @@ export class StatsOverlay {
       // max-age 600), ein frischer Build kann eine alte Karte mitschleppen.
       `Karte: ${this.env?.card?.id ?? "—"} · ${({ public: "PUBLIC", schule: "Schule" })[this.env?.card?.edition] ?? "Firma"} · ${this.env?.card?.questions?.length ?? "?"} Fragen` +
       `${this.env?.card?.questions?.some((q) => q.link) ? " · Link-Frage" : ""}\n` +
-      // Kartendesign (2026-09-15; seit Build 72 aus daten.json → designs,
+      // Kartendesign (aus daten.json → designs,
       // gewählt per ?d): id, Target-Datei im Kartenordner und die
       // physische Breite, die als physicalWidthInMeters an die Engine ging.
       `Design: ${this.env?.design?.id ?? "—"} · ${this.env?.design?.target ?? "—"} · ${this.env?.design?.breiteMm ?? "—"} mm`;
   }
 
-  /* Kennzahlen-Zeilen über das 5-s-Fenster (Abschnitt b der Analyse). */
+  /* Kennzahlen-Zeilen über das 5-s-Fenster. */
   metricLines() {
     const M = computeMetrics(this.win, this.mm);
     const st = this.stab;
-    // Drift relativ zur Bewegt-Schwelle: nur der archivierte PoseStabilizer hatte
-    // driftSpeed/minSpeed — 8lerp zeigt hier „—" (wie bis Build 110)
+    // Drift relativ zur Bewegt-Schwelle: der Tracker liefert keine
+    // driftSpeed/minSpeed — Anzeige „—"
     const drift = `${fx(st.driftSpeed, 1)}×/${fx(st.driftAngSpeed, 1)}×`;
     const modus = `Modus: ${st.moving ? "BEWEGT" : "ruhig"} · ${fx(M?.bewegtPct, 0)} % bewegt · ` +
       `${fx(M?.wechsel10s, 1)} Wechsel/10 s · ${st.diag?.moveCause ?? "—"} · Drift ${drift}\n`;

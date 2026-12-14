@@ -111,8 +111,7 @@ export function splitClauses(chars) {
 export const joinWithSpace = (a, b) => (a.length ? a.concat([{ ch: " ", fx: null }], b) : b.slice());
 
 /* Umbruch an Wortgrenzen, ohne Kappung. measure(chars) liefert die Breite —
-   in der App am echten Font (SpeechBubble), in der Prüfung geschätzt
-   (tools/seitenSchaetzung.js). Ein Wort, das allein zu breit ist, bleibt eine
+   in der App am echten Font (SpeechBubble), in der Prüfung geschätzt. Ein Wort, das allein zu breit ist, bleibt eine
    eigene Zeile. */
 export function wrapWords(chars, measure, maxW) {
   const lines = [];

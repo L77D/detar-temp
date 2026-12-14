@@ -1,7 +1,7 @@
 /* =============================================================================
    DETAR — CardController: das Gehirn. Choreographie (Stand 2026-09-03):
    Karte gefunden → AKTIVIER-PHASE (gelbe Eck-Marker auf der Karte, „Karte
-   gefunden / Tipp sie an!") → Tap auf die Karte → Marker ploppen (bleiben seit Build 99 auf den Ecken) → Pop-In → Begrüßung (Typewriter)
+   gefunden / Tipp sie an!") → Tap auf die Karte → Marker ploppen (bleiben auf den Ecken) → Pop-In → Begrüßung (Typewriter)
    → Menü fährt ein → HUB (Themen → Fragen) → Antwort → ggf. Weiter-Schritt
    → ggf. Rückfrage der Figur (nach der 1. und 3. Antwort) → zurück in den Hub
    → Ausstieg „Ich muss weiter" → Fazit-Rückfrage → Verabschiedung → Figur
@@ -10,7 +10,6 @@
 
    Der Gesprächszustand liegt in DialogEngine (js/dialogEngine.js); hier
    liegen Sprechen (Seiten + Weiter), Posen, Menü-Phasen und die Figur.
-   Ablauf und Regeln: Dialogsystem/DETAR_Dialogsystem.md, Abschnitt 6.
    Weiter-Knopf an genau drei Stellen: zwischen zwei Seiten, vor einer
    Rückfrage, vor dem Öffnen eines Links (Nutzergeste für window.open).
 
@@ -22,9 +21,9 @@ import { DialogEngine } from "./dialogEngine.js";
 
 export class CardController {
   /* onRescan(done): Dev-Replay — der Aufrufer zeigt den Suchrahmen und ruft
-     done() nach seiner Verzögerung (experience.js; Stufe 3e: der Controller
+     done() nach seiner Verzögerung (experience.js; der Controller
      fasst kein DOM an). Fehlt der Hook, folgt der „Scan" sofort.
-     onSearch(on): Suchrahmen + „Halte auf die Karte" an/aus (Build 99) — nach
+     onSearch(on): Suchrahmen + „Halte auf die Karte" an/aus — nach
      CHOREO.trackingLostMs Verlust an, beim Fund sofort aus (arSession.js). */
   constructor({ card, nodes, bubble, face, wander, activation, menu, fx, pop = null, onRescan = null, onSearch = null }) {
     this.data = card;
@@ -36,7 +35,7 @@ export class CardController {
     this.activation = activation;
     this.menu = menu;
     this.fx = fx ?? null;
-    this.pop = pop;            // Pop beim Posenwechsel (js/posenPop.js, Build 116)
+    this.pop = pop;            // Pop beim Posenwechsel (js/posenPop.js)
     this.onRescan = onRescan;
     this.onSearch = onSearch;
     this.searching = false;   // Suchrahmen nach Verlust steht (onSearch(true) gerufen)
@@ -48,7 +47,7 @@ export class CardController {
     this.pendingContinue = null;
     this.speaking = false;
     this.phase = "waiting";    // waiting → attract → intro → live → resting
-    this.redenZwei = true;     // Rig V2: Körpervariante reden2 im Wechsel (E33), beginnt mit reden
+    this.redenZwei = true;     // Rig V2: Körpervariante reden2 im Wechsel, beginnt mit reden
     this.setPose("neutral");
   }
 
@@ -99,7 +98,7 @@ export class CardController {
       sound.cardFound(); // Ping: „da ist was auf der Karte"
       this.fx.play();          // Eck-Marker auf der Karte
       this.menu.showAttract(); // „Karte gefunden / → Tipp sie an!"
-      // Lokal-Prototyp: Icon springt aus dem Panel und landet auf der Karte
+      // Icon springt aus dem Panel und landet auf der Karte
       if (ACTFX.hopper) this.menu.jumpIconOut(() => this.fx.landIcon());
     } else {
       this.phase = "intro";
@@ -109,13 +108,12 @@ export class CardController {
     }
   }
   /* Tap-Auswertung (js/experience.js → handleTap): in welcher Phase zählt
-     welcher Tap? Karte = Aktivier-Phase und Ruhezustand, Figur = Gespräch.
-     (Bis Build 86 verglich main.js die Phasen-Strings selbst.) */
+     welcher Tap? Karte = Aktivier-Phase und Ruhezustand, Figur = Gespräch. */
   get acceptsCardTap() { return this.phase === "attract" || this.phase === "resting"; }
   get acceptsFigureTap() { return this.phase === "live"; }
   /* Tap auf die Karte (Raycast in js/experience.js): startet die Figur (attract)
      oder holt sie aus dem Ruhezustand zurück (resting). Liefert "start" /
-     "reentry" / false — beim Start setzt der Aufrufer den PoseStabilizer neu
+     "reentry" / false — beim Start setzt der Aufrufer den Tracker neu
      auf (Nutzer hält still). Auch Hook onReentry des Menüs. */
   onCardTapped() {
     if (this.phase === "resting") { this.reentry(); return "reentry"; }
@@ -158,9 +156,9 @@ export class CardController {
       this.wander.setAttending(!opts.first);
       this.face.setTalking(true);
       this.setAusdruck(tag);
-      // Anfangston nur auf Seite 1 (2026-10-14, Michael) — Weiterblättern bleibt still
+      // Anfangston nur auf Seite 1 (Entscheidung 2026-10-14) — Weiterblättern bleibt still
       if (i === 0) sound.bubbleOpen();
-      const label = pages.length > 1 ? (i + 1) + "/" + pages.length : ""; // Seitenzähler; Anzeige per TYPO.pageLabel (seit Build 30 aus)
+      const label = pages.length > 1 ? (i + 1) + "/" + pages.length : ""; // Seitenzähler; Anzeige per TYPO.pageLabel (Standard aus)
       this.bubble.setText(pages[i], () => {
         this.speaking = false;
         this.face.setTalking(false);
@@ -226,9 +224,8 @@ export class CardController {
     const nextAsk = again ? null : this.engine.askAfterAnswers();
     const after = () => {
       // Link: Seite öffnen (synchron in der Geste des Weiter-Tipps). Eine
-      // fällige Rückfrage folgt trotzdem (2026-10-28, Build 112): bis Build 111
-      // ging es hier direkt zurück in den Hub — war der Link die 1. oder 3.
-      // Antwort, kam die Rückfrage nie (afterAnswers prüft auf Gleichheit).
+      // fällige Rückfrage folgt trotzdem — auch wenn der Link die 1. oder 3.
+      // Antwort war (afterAnswers prüft auf Gleichheit).
       if (q.link) window.open(q.url, "_blank", "noopener");
       if (nextAsk) { this.askBack(nextAsk, () => this.backTo()); return; }
       this.backTo();
@@ -297,12 +294,11 @@ export class CardController {
   }
 
   /* ---- Tracking verloren --------------------------------------------------- */
-  /* Build 99 (Michael 2026-10-12): die Szene faded nach der Haltezeit des
+  /* Entscheidung 2026-10-12: die Szene faded nach der Haltezeit des
      Trackers aus (arSession.js/SceneFade); erst nach CHOREO.trackingLostMs
      friert das Menü ein UND Suchrahmen + „Halte auf die Karte" kommen zurück
      wie am Anfang (onSearch). Im Ruhezustand trägt die Panel-Zeile den Text,
-     ebenfalls erst dann (bis Build 98 wechselte sie sofort). Gilt jetzt auch
-     in der Aktivier-Phase (attract). */
+     ebenfalls erst dann. Gilt auch in der Aktivier-Phase (attract). */
   onTrackingLost() {
     if (this.phase === "waiting") return;
     if (this.timers.lost) return;
@@ -331,16 +327,16 @@ export class CardController {
     // Körper je Pose aus der Karte (nodes.bodies, rig.js); unbekannt → neutral
     const bodies = this.nodes.bodies;
     const name = pose in bodies ? pose : "neutral";
-    // Pop nur, wenn wirklich ein anderer Körper erscheint (Build 116, E38); reden ↔ reden2 schwächer
+    // Pop nur, wenn wirklich ein anderer Körper erscheint; reden ↔ reden2 schwächer
     const vorher = this.sichtbarerKoerper, rede = (n) => n === "reden" || n === "reden2";
     if (vorher !== undefined && bodies[name] !== bodies[vorher]) this.pop?.start(rede(name) && rede(vorher) ? CHOREO.posenPopRedenFaktor : 1);
     this.sichtbarerKoerper = name;
     for (const [k, b] of Object.entries(bodies)) b.visible = k === name;
   }
-  /* Der Dialog-Tag steuert Pose UND Ausdruck (Rig V2, Build 114, E5): Körper
+  /* Der Dialog-Tag steuert Pose UND Ausdruck (Rig V2): Körper
      über die Ersatzkette (config.js → poseFor, auf den geladenen Körpern),
      Brauen/Mund/Blick/Kopfgeste über das Gesicht (js/gesicht.js). Bei
-     `reden` wechselt der Körper zwischen reden und reden2 (Variante, E33). */
+     `reden` wechselt der Körper zwischen reden und reden2 (Variante). */
   setAusdruck(tag) {
     const bodies = this.nodes.bodies;
     let name = poseFor(tag, bodies);
@@ -359,8 +355,7 @@ export class CardController {
   /* Lesezeit nach dem Typewriter: Blase weg, Pose zurück auf idle — das Menü
      bleibt. Läuft nur im Hub, nie während ein Weiter-Schritt wartet. */
   scheduleIdleReturn() {
-    // Karte vor config (2026-09-15, Michael): bis Build 60 stand CHOREO zuerst
-    // in der ??-Kette, der Kartenwert (8000) konnte nie greifen.
+    // Wert der Karte hat Vorrang vor config (Entscheidung 2026-09-15).
     const delay = this.data.idleReturnMs ?? CHOREO.idleReturnMs;
     this.setT("idle", () => {
       if (this.phase !== "live" || this.speaking || this.pendingContinue) return;
@@ -373,10 +368,10 @@ export class CardController {
     }, delay);
   }
   cancelIdleReturn() { this.clearT("idle"); }
-  /* Lebendig-Phase (2026-10-14, Michael): die Antwort steht doppelt so lange
+  /* Lebendig-Phase (Entscheidung 2026-10-14): die Antwort steht doppelt so lange
      (idleReturnMs), dafür bleibt die Figur nur CHOREO.livelyAfterMs nach dem
      Tippen ruhig — dann Pose zurück auf idle und Umschauen am Platz
-     (IdleWander.setLively; Gewichtsverlagerung seit Build 109 raus), noch ohne Gehen,
+     (IdleWander.setLively), noch ohne Gehen,
      weil die Blase an der Figur hängt. Gilt auch, solange ein Weiter wartet.
      Gehen erst nach der Lesezeit (scheduleIdleReturn → setAttending(false)). */
   scheduleLively() {

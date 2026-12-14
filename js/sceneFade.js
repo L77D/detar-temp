@@ -1,6 +1,6 @@
 /* =============================================================================
-   DETAR — SceneFade: Szene weich ein-/ausblenden statt hart schalten (Build 99,
-   Michael 2026-10-12: „bei Tracking lost darf das Bild nicht hart abbrechen").
+   DETAR — SceneFade: Szene weich ein-/ausblenden statt hart schalten
+   (Entscheidung 2026-10-12: „bei Tracking lost darf das Bild nicht hart abbrechen").
 
    Der Tracker (js/tracker8lerp.js) entscheidet weiter selbst, WANN die Figur weg
    soll (Haltezeit, Gyro-Brücke) — er schreibt in einen Proxy außerhalb der

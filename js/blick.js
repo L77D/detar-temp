@@ -1,11 +1,11 @@
 /* =============================================================================
-   DETAR — Blick (Rig V2, Build 114; aus dem Rig-Viewer, E18, E29): die Augen
+   DETAR — Blick (Rig V2): die Augen
    sind zwei Bilder (neutral, zu) und GLEITEN zu einem Ziel in −1…1 je Achse,
    begrenzt auf die Blickgrenze der Figur (Ellipse rig.augen.bereich). Das Ziel
    kommt aus dem Blick-Programm des Ausdrucks (js/ausdruck.js, Spalte blick)
    oder als Impuls vom Umschauen (IdleWander: Augen zuerst, Kopf folgt).
 
-   E29: Die Augen folgen der Kamera nicht von selbst — beim Blick „Kamera"
+   Die Augen folgen der Kamera nicht von selbst — beim Blick „Kamera"
    folgt der KOPF (IdleWander), die Augen bleiben in Ruhelage; sonst liefen sie
    dem Kopf voraus und glitten danach zurück.
    ============================================================================= */

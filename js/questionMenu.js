@@ -1,7 +1,7 @@
 /* =============================================================================
    DETAR — QuestionMenu: Bottom-UI des Dialogsystems.
    UI-UPDATE 2026-09-03 nach Figma (mock_01–05, Komponenten support/frage/
-   Auswahl). Struktur und Zustände wie Build 17, Optik neu:
+   Auswahl). Phasen:
 
      support   Handy-Icon + Balken: Suche „Halte auf die Karte" (Icon sucht),
                Karte gefunden „Karte gefunden / → Tipp sie an!", Ruhezustand
@@ -12,11 +12,11 @@
      thema     Kopfzeile [←] Thema + Seitenpunkte; Karussell mit 2×2 Kacheln
                je Seite (Scroll-Snap, nächste Seite lugt rechts an); Reiter
                NEU / LINK / ✅ (schon gefragt); „Ich muss weiter" NUR im
-               Themenraster (Michael 2026-09-07), nicht in den Themen
+               Themenraster (Entscheidung 2026-09-07), nicht in den Themen
      options   Kopfzeile „Deine Antwort" + Raster mit den Antwortoptionen
      next      genau eine Kachel „Weiter" / „Seite öffnen"
      leer      während die Figur spricht
-   Entscheidungen 2026-09-03 (Michael): keine Fußzeile, kein Link-Eintrag,
+   Entscheidungen 2026-09-03: keine Fußzeile, kein Link-Eintrag,
    Menü bei Tracking-Verlust eingefroren (nicht bedienbar, nicht gedimmt).
    ============================================================================= */
 import { CHOREO } from "./config.js";
@@ -26,8 +26,7 @@ import { buildSupport } from "./supportUI.js";
 /* CSS-Variablen der Menü-Einfahrt (css/question-menu.css: --q-reveal-time,
    --q-reveal-offset) mit CHOREO synchron halten — eine Quelle statt zwei
    Stellen. Aufrufer: main.js (Boot, nach loadTuning) und devPanel.js (Regler).
-   Bis Build 89 in config.js; seit Stufe 3e hier beim Konsumenten, config.js
-   bleibt reine Daten ohne DOM. */
+   Steht hier beim Konsumenten, damit config.js reine Daten ohne DOM bleibt. */
 export function syncCssVars() {
   const r = document.documentElement.style;
   r.setProperty("--q-reveal-time", CHOREO.uiRevealMs / 1000 + "s");
@@ -36,7 +35,7 @@ export function syncCssVars() {
 
 // Kompatibilität (2026-09-15): Modul-Konstanten statt `static`-Klassenfeldern —
 // öffentliche statische Felder sind ES2022 (Safari 14.1 / iOS 14.5) und liegen
-// über der Grenze iOS 13.4 / Chrome 80 (nur `?.`/`??`), s. CLAUDE.md.
+// über der Grenze iOS 13.4 / Chrome 80 (nur `?.`/`??`).
 const TITLES = {
   themen: "Was interessiert dich?",
   options: "Deine Antwort",
@@ -94,7 +93,7 @@ export class QuestionMenu {
     this.phase = "attract";
     this.supportPanel("gefunden", LINES.gefunden);
   }
-  /* Lokal-Prototyp: Icon der aktuellen Support-Zeile springt aus dem Bild. */
+  /* Icon der aktuellen Support-Zeile springt aus dem Bild. */
   jumpIconOut(onDone) {
     if (this.support?.icon) this.support.icon.jumpOut(onDone); else onDone?.();
   }
@@ -270,7 +269,7 @@ export class QuestionMenu {
     const t = (this.engine.card.themen ?? []).find((x) => x.id === themaId);
     const panel = this.panel(reveal ? "detar-panel--reveal" : "");
     const qs = this.engine.sortedQuestionsOf(themaId);
-    const tiles = qs.map((q, i) => this.questionTile(q, i)); // ohne Ausstieg-Kachel: nur im Hauptmenü (Michael 2026-09-07)
+    const tiles = qs.map((q, i) => this.questionTile(q, i)); // ohne Ausstieg-Kachel: nur im Hauptmenü (Entscheidung 2026-09-07)
     const dotEls = this.head(panel, {
       title: t?.label ?? "",
       back: () => this.hooks.onBack?.(),
@@ -299,7 +298,7 @@ export class QuestionMenu {
   /* Ruhezustand nach der Verabschiedung: Figur ist eingeklappt.
      lost = Karte gerade nicht im Bild: dann steht „Halte auf die Karte" HIER
      im Panel (statt „Tipp auf die Karte" + Hinweis mittig — das Wichtigere
-     gehört in die UI-Fläche, Michael 2026-09-07). */
+     gehört in die UI-Fläche, Entscheidung 2026-09-07). */
   showIdle(lost = false) {
     this.phase = lost ? "idle-lost" : "idle";
     const s = this.supportPanel(lost ? "suchen" : "ruhe", lost ? LINES.verloren : LINES.ruhe);

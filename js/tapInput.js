@@ -1,7 +1,6 @@
 /* =============================================================================
    DETAR — TapInput: macht aus Pointer-Ereignissen auf dem Canvas einen TAP und
-   liefert dem Aufrufer den Strahl in die Szene. Bis Build 86 Teil von main.js
-   (buildExperience → doTap), seit Refactoring Stufe 3b eigenes Modul.
+   liefert dem Aufrufer den Strahl in die Szene.
 
    Tap ≠ Wackeln/Drag: höchstens CHOREO.tapMaxPx Weg und CHOREO.tapMaxMs Dauer
    zwischen pointerdown und pointerup.
@@ -33,9 +32,8 @@ export class TapInput {
     domElement.addEventListener("pointerdown", (e) => {
       this.downX = e.clientX; this.downY = e.clientY; this.downT = performance.now();
     });
-    // Weg und Dauer prüfen BEIDE Wege (2026-10-28, Build 112): bis Build 111
-    // nur pointerup — der click nach einem Drag oder langen Halten löste
-    // trotzdem einen Tap aus (z. B. Orbit-Drag im Desktop-Modus startete die Figur).
+    // Weg und Dauer prüfen BEIDE Wege (2026-10-28) — sonst löst der click nach
+    // einem Drag oder langen Halten trotzdem einen Tap aus.
     domElement.addEventListener("pointerup", (e) => { if (this.isTap(e)) this.tap(e.clientX, e.clientY); });
     domElement.addEventListener("click", (e) => { if (this.isTap(e)) this.tap(e.clientX, e.clientY); });
   }

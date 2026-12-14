@@ -18,7 +18,7 @@ export async function createPhoneFrame() {
 }
 
 /* Szene + Loop; der gemeinsame Aufbau für AR und Desktop kommt aus
-   js/experience.js (bis Build 86 aus main.js durchgereicht). ctx wie bei
+   js/experience.js. ctx wie bei
    arSession.startAR: { card, attachDevTools, DebugOverlay, devLog, … }.
    Simuliert nach 1,2 s den Scan. */
 export async function startDesktop(ctx) {
@@ -56,11 +56,10 @@ export async function startDesktop(ctx) {
   controls.update();
 
   // Karte als Boden (nur Optik im Testmodus). Bild = "vorschau" der Karte
-  // (karten/<id>/, seit Build 63); ohne Vorschau eine weiße Fläche.
-  const tex = vorschau ? new THREE.TextureLoader().load(vorschau) : null; // (Patch-Anker build-lokal-prototyp.py)
+  // (karten/<id>/); ohne Vorschau eine weiße Fläche.
+  const tex = vorschau ? new THREE.TextureLoader().load(vorschau) : null;
   if (tex) tex.colorSpace = THREE.SRGBColorSpace;
-  // Seitenverhältnis wie die Eck-Marker (SCENE.cardAspect) — bis Build 60 stand
-  // hier 2048/1500 (PENNY-Demokarte), Bild und Marker passten nicht zusammen.
+  // Seitenverhältnis wie die Eck-Marker (SCENE.cardAspect)
   const cardMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(1, SCENE.cardAspect),
     new THREE.MeshBasicMaterial({ map: tex })
@@ -83,6 +82,6 @@ export async function startDesktop(ctx) {
     loop();
   });
 
-  // "Scan" simulieren wie im Lokal-Prototyp
+  // "Scan" simulieren
   setTimeout(() => { document.body.classList.remove("scanning"); controller.onCardSeen(); }, 1200);
 }

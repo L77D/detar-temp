@@ -2,18 +2,15 @@
    DETAR — Experience: gemeinsamer Szenen-Aufbau für beide Modi — Rig +
    Behaviors + Sprechblase + Menü + CardController + Tap-Auswertung +
    Render-Loop. AR (js/arSession.js) und Desktop (js/desktopMode.js)
-   importieren buildExperience() direkt; bis Build 86 lag die Funktion in
-   main.js und wurde dem Desktop-Modus als Parameter durchgereicht
-   (Refactoring Stufe 3b).
+   importieren buildExperience() direkt.
 
-   KOORDINATEN-KERN: Zapworks lief im Anchor-Origin-Modus (Karte = Welt-
-   Ursprung, Kamera bewegt sich). Der Stabilizer arbeitet invertiert (Kamera =
+   KOORDINATEN-KERN: Der Tracker arbeitet kamera-relativ (Kamera =
    Ursprung, der Karten-Anchor bewegt sich im Kamera-Raum) — deshalb hängt
    stabRoot unter der Kamera. Figur + Bubble leben unter einem `worldRoot`
    (Karten-Frame: X = Karte rechts, Y = hoch von der Karte weg, Z = zur Karten-
    Unterkante), und alle "Wo ist die Kamera?"-Rechnungen transformieren die
-   Kamera-Weltposition in diesen Frame (frame.getCamLocal) — die komplette
-   Behavior-Logik aus dem Prototyp bleibt dadurch 1:1 gültig.
+   Kamera-Weltposition in diesen Frame (frame.getCamLocal) — die Behavior-Logik
+   rechnet so immer im Karten-Frame.
 
    `render: false` → der Loop rendert NICHT selbst (AR: das übernimmt der
    Threejs-Pipeline-Modul-Hook onRender der 8th-Wall-Engine, sonst doppelt).
@@ -52,16 +49,14 @@ export function benoetigtePosen(card) {
 /**
  * @param szene { renderer, scene, camera, worldRoot, isRunning?, preTick?, postTick?, onSearch?, render?, relocalize? }
  *   isRunning   () → Behavior-Ticks nur, solange true (AR: Figur sichtbar)
- *   preTick     () → vor den Ticks (AR: Anchor + PoseStabilizer + ?stats)
- *   postTick    () → nach den Ticks, vor dem Rendern (AR: SceneFade-Deckkraft, Build 99)
+ *   preTick     () → vor den Ticks (AR: Anchor + Tracker + ?stats)
+ *   postTick    () → nach den Ticks, vor dem Rendern (AR: SceneFade-Deckkraft)
  *   onSearch    (on) → AR: Suchrahmen + „Halte auf die Karte" an/aus, ruft der
  *               CardController nach CHOREO.trackingLostMs Verlust bzw. beim Fund
  *   relocalize  AR: () → stab.reacquire(), NEU-AUFSETZEN auf Tap (2026-09-07):
  *               Figur-Tap (Hüpfer kaschiert den Sprung) und Karten-Tap in der
- *               „Karte gefunden"-Phase setzen den PoseStabilizer per Median neu
- *               auf. Desktop: fehlt. (Unter MindAR wurde hier zusätzlich die
- *               Neu-Erkennung des Trackers erzwungen; 8th Wall erkennt
- *               kontinuierlich, ein Eingriff ist weder nötig noch möglich.)
+ *               „Karte gefunden"-Phase setzen den Tracker neu auf.
+ *               Desktop: fehlt.
  * @param ctx   { card, DebugOverlay?, devLog } — Karte (Dialog + Figur), Klasse
  *              des Debug-Overlays (nur mit ?debug geladen), devLog = window.__detar
  *              anlegen (nur ?dev/?debug/?stats)
@@ -94,14 +89,14 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
   // Rig V2: nur die Körper laden, die der Dialog der Karte braucht (Grafikspeicher)
   const nodes = buildRig(worldRoot, card.figur, { posen: benoetigtePosen(card) });
 
-  // Rig V2 (Build 114): Gesicht in Kanälen mit Blick und Kopfgesten
+  // Rig V2: Gesicht in Kanälen mit Blick und Kopfgesten
   const faceAnim = new Gesicht(nodes);
   const bubble = new SpeechBubble(nodes, frame);
   const wander = new IdleWander(nodes, frame);
-  wander.blick = faceAnim.blick; // Umschauen: Augen zuerst, Kopf folgt (E29)
+  wander.blick = faceAnim.blick; // Umschauen: Augen zuerst, Kopf folgt
   const activation = new ActivationAnim(nodes);
   const fx = new ActivationFX(worldRoot);
-  const pop = new PosenPop(nodes); // Pop beim Posenwechsel (Build 116)
+  const pop = new PosenPop(nodes); // Pop beim Posenwechsel
   let controller = null;
   const menu = new QuestionMenu(el("question-root"), null, {
     onQuestion: (q) => controller.answerQuestion(q),
@@ -130,7 +125,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
   const jump = new FigureJump({ nodes, wander, face: faceAnim });
   const figureMeshes = nodes.tapMeshes; // Körper + Kopf, rig.js
   function handleTap(ray) {
-    // Karte verloren (Szene ausgeblendet): kein Tap (2026-10-28, Build 112).
+    // Karte verloren (Szene ausgeblendet): kein Tap (2026-10-28).
     // Der Raycaster prüft visible nicht, Tap-Plane und Figur stehen an der
     // letzten Pose — ein Tap auf die alte Stelle startete z. B. unsichtbar den
     // Wiedereinstieg (Pop-Ton sofort, Figur erst beim Wiederfinden).
@@ -160,7 +155,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
     const now = performance.now();
     const dt = (now - lastT) / 1000;
     lastT = now;
-    preTick?.(); // AR: PoseStabilizer (glättet Anchor-Pose → stabRoot)
+    preTick?.(); // AR: Tracker (glättet Anchor-Pose → stabRoot)
     if (!isRunning || isRunning()) {
       pop.vorher();   // Pop-Faktor des letzten Frames heraus, bevor wander die Skalierung liest
       wander.tick(dt);

@@ -1,6 +1,6 @@
 /* =============================================================================
-   DETAR — kleine gemeinsame Helfer (2026-09-15, Refactoring). Live-Code:
-   nur Syntax bis `?.`/`??` (Grenze iOS 13.4 / Chrome 80, s. CLAUDE.md).
+   DETAR — kleine gemeinsame Helfer. Live-Code: nur Syntax bis `?.`/`??`
+   (Grenze iOS 13.4 / Chrome 80).
    ============================================================================= */
 
 /* document.getElementById, kurz. */

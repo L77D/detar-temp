@@ -3,19 +3,12 @@
    und liefert die absolute Lage der Kamera (getOrientation) für den
    Schwerkraft-Schiedsrichter (js/poseArbiter.js) und ?stats.
 
-   Bis Build 110 lieferte sie zusätzlich Rotations-DELTAS als Prediction und
-   Verlust-Brücke für den PoseStabilizer (getDelta, Akkumulations-Dead-Band
-   2026-07-14) — mit dem Stabilizer archiviert (archiv/tracker-varianten/),
-   seit Build 113 auch hier raus.
-
-   KEINE ABFRAGE MEHR (2026-10-28, Build 113, Michael): bis Build 112 rief
-   enable() auf iOS DeviceOrientationEvent.requestPermission() — eine zweite
-   Systemabfrage beim Start, die mit der Kamera-Abfrage kollidierte („Ohne
-   Kamera geht's nicht" trotz Erlauben). Jetzt wird nur noch der Listener
-   gesetzt: Android liefert Events frei, iOS ohne Erlaubnis gar keine →
+   KEINE ABFRAGE (Entscheidung 2026-10-28): eine iOS-Bewegungsabfrage
+   (DeviceOrientationEvent.requestPermission) kollidierte beim Start mit der
+   Kamera-Abfrage („Ohne Kamera geht's nicht" trotz Erlauben). Es wird nur der
+   Listener gesetzt: Android liefert Events frei, iOS ohne Erlaubnis gar keine →
    getOrientation() bleibt null und der Schiedsrichter nimmt Bildschirm-oben
-   als Referenz (Q_SCREEN_UP). (Die Mess-Abfrage ?gyrofrage ist seit
-   Build 124 raus.)
+   als Referenz (Q_SCREEN_UP).
 
    Frames: W3C-Gerätekoordinaten (X rechts, Y Bildschirm-oben, Z aus dem
    Display) entsprechen im Portrait exakt dem three.js-Kamera-Frame der

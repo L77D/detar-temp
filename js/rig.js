@@ -1,10 +1,7 @@
 /* =============================================================================
-   DETAR — Figuren-Rig V2 (Kartenformat 3, figur.json, seit Build 114,
-   2026-12-02): zugeschnittene Ebenen mit Rechteck auf der Leinwand der Figur,
-   Gesicht in Kanälen (Augen, Brauen, Mund), Gesichtsmaske per Stencil,
-   Rig-Daten je Figur. Der Legacy-Aufbau (Format 2: ganze Ebenen 1024 × 1536,
-   drei Gesichtsbilder) ist seit Build 125 raus — die Demo-Karte ist auf Rig V2
-   umgezogen. Painter's Algorithm: depthTest AUS auf allen flachen Layern,
+   DETAR — Figuren-Rig V2 (Kartenformat 3, figur.json): zugeschnittene Ebenen
+   mit Rechteck auf der Leinwand der Figur, Gesicht in Kanälen (Augen, Brauen,
+   Mund), Gesichtsmaske per Stencil, Rig-Daten je Figur. Painter's Algorithm: depthTest AUS auf allen flachen Layern,
    feste renderOrder (figurVorlage.js → ORDNUNG).
    ============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";
@@ -14,15 +11,14 @@ import { rigDaten, TIEFE, ORDNUNG, MUENDER } from "./figurVorlage.js";
 const texLoader = new THREE.TextureLoader();
 
 function loadTex(url) {
-  const t = texLoader.load(url); // (Patch-Anker build-lokal-prototyp.py — Wortlaut halten)
+  const t = texLoader.load(url);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
 
 /* =============================================================================
-   RIG V2 (aus dem Rig-Viewer Fassung 13, Plan Abschnitt 5; E8, E21, E27, E28,
-   E32, E33). Jede Ebene ist eine Plane in Ausschnittsgröße (w/H × h/H, H =
+   RIG V2. Jede Ebene ist eine Plane in Ausschnittsgröße (w/H × h/H, H =
    Leinwandhöhe = 1 Figur-Einheit), platziert über ihr Rechteck [x, y, w, h]
    auf der Leinwand. Gelenke stehen in Leinwand-Pixeln, Zuschnitt und Gelenke
    passen deshalb immer zusammen.
@@ -56,7 +52,7 @@ function platziere(mesh, bezug, H, spiegelAchse) {
   mesh.scale.x = spiegelAchse != null ? -1 : 1;
 }
 
-/* Gesichtsmaske per Stencil (E32): Graustufenbild, Weiß = sichtbare Haut von
+/* Gesichtsmaske per Stencil: Graustufenbild, Weiß = sichtbare Haut von
    kopf. Die Maske schreibt Stencil 1, wo sie weiß ist (alphaMap liest den
    Grauwert, alphaTest 0,5, keine Farbe); augen_*, brauen_* und mund_* zeichnen
    nur, wo Stencil = 1. Davor setzt `leer` (ganze Leinwand) den Stencil auf 0 —
@@ -119,7 +115,7 @@ export function buildRig(parent, figur, opts) {
 
   const FaceRoot = new THREE.Group(); // eine Tiefenstufe für Augen, Brauen, Mund
   HeadNod.add(FaceRoot);
-  const EyesRoot = new THREE.Group(); // verschiebt sich mit dem Blick (E18)
+  const EyesRoot = new THREE.Group(); // verschiebt sich mit dem Blick
   FaceRoot.add(EyesRoot);
   const eyes = {};
   for (const z of ["neutral", "zu"]) {
@@ -127,8 +123,8 @@ export function buildRig(parent, figur, opts) {
     eyes[z] = makeLayer(E["augen_" + z], H, ORDNUNG.augen);
     EyesRoot.add(eyes[z]);
   }
-  // Brauen: je Seite ein Bild in Ruhelage (E28). Fehlt brauen_r, wird brauen_l
-  // an der Gesichtsmitte gespiegelt gezeichnet (E33: genau das schreibt der Export).
+  // Brauen: je Seite ein Bild in Ruhelage. Fehlt brauen_r, wird brauen_l
+  // an der Gesichtsmitte gespiegelt gezeichnet.
   const brows = {};
   if (E.brauen_l) brows.l = makeLayer(E.brauen_l, H, ORDNUNG.brauen);
   if (E.brauen_r) brows.r = makeLayer(E.brauen_r, H, ORDNUNG.brauen);
@@ -151,7 +147,7 @@ export function buildRig(parent, figur, opts) {
     for (const m of gesichtsteile) schneideMitMaske(m);
   }
 
-  // Optionale Plätze (E27, E32): hängen am Kopf. kopf_hinten wird trotzdem VOR
+  // Optionale Plätze: hängen am Kopf. kopf_hinten wird trotzdem VOR
   // dem Körper gezeichnet und liegt in z hinter dem Kopf; kopf_vorne ist reserviert.
   const KopfHinten = E.kopf_hinten ? makeLayer(E.kopf_hinten, H, ORDNUNG.kopfHinten) : null;
   const KopfVorne = E.kopf_vorne ? makeLayer(E.kopf_vorne, H, ORDNUNG.vorne) : null;
@@ -177,9 +173,9 @@ export function applyRigDaten(nodes) {
   const rig = nodes.rig;
   const H = rig.leinwand[1];
   const kopf = [rig.hals[0], rig.nickAchse];
-  const fs = SCENE.figureScale ?? 1, fg = SCENE.figurGroesse ?? 1; // fg: nur die Figur (Build 116)
+  const fs = SCENE.figureScale ?? 1, fg = SCENE.figurGroesse ?? 1; // fg: nur die Figur
   nodes.FigureRoot.position.set(0, 0, 0); // Füße = Standpunkt auf der Karte
-  nodes.FigureRoot.scale.setScalar(0.12759215518606418 * fs * fg * (rig.groesse || 1)); // Einheit wie Legacy, × Faktor der Figur (E20)
+  nodes.FigureRoot.scale.setScalar(0.12759215518606418 * fs * fg * (rig.groesse || 1)); // Einheit wie Legacy, × Faktor der Figur
   for (const b of Object.values(nodes.bodies)) platziere(b, rig.fuss, H);
   nodes.HeadPivot.position.set((rig.hals[0] - rig.fuss[0]) / H, (rig.fuss[1] - rig.hals[1]) / H, TIEFE.kopf);
   nodes.HeadNod.position.set(0, (rig.hals[1] - rig.nickAchse) / H, 0);
@@ -197,7 +193,7 @@ export function applyRigDaten(nodes) {
   }
   if (nodes.KopfHinten) { platziere(nodes.KopfHinten, kopf, H); nodes.KopfHinten.position.z = -TIEFE.kopfHinten; }
   if (nodes.KopfVorne) { platziere(nodes.KopfVorne, kopf, H); nodes.KopfVorne.position.z = TIEFE.vorne; }
-  // Build 116: Blase um SCENE.blaseHoeher (Anteil der Leinwandhöhe) höher; Größe ohne figurGroesse
+  // Blase um SCENE.blaseHoeher (Anteil der Leinwandhöhe) höher; Größe ohne figurGroesse
   nodes.BubbleRoot.position.set((rig.blase.x - rig.fuss[0]) / H, (rig.fuss[1] + rig.blase.ueber) / H + (SCENE.blaseHoeher ?? 0), TIEFE.kopf);
   nodes.BubbleRoot.scale.setScalar(rig.blase.skalierung / fg);
   nodes.FIGURE_HOME = { pos: nodes.FigureRoot.position.clone(), scale: nodes.FigureRoot.scale.clone() };

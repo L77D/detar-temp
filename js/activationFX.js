@@ -2,19 +2,18 @@
    DETAR — ActivationFX: „Karte gefunden"-Phase, BEVOR die Figur erscheint.
    UI-UPDATE 2026-09-03 (Figma mock_02): vier gelbe Eck-Marker (L-Form mit
    schwarzer Kontur, Form aus dem Figma-Pfad L_PATH unten) sitzen auf den Kartenecken,
-   Kerbe zur Kartenmitte, und wabern leicht auf und ab. Glow + Partikel der
-   Vorversion sind entfernt (Entscheidung Michael). burst(): Marker ploppen
-   kurz auf, dann kommt die Figur. Build 99 (Michael 2026-10-12): die Marker
-   bleiben danach STILL auf den Ecken stehen (Zustand „stay", kein Wabern) —
+   Kerbe zur Kartenmitte, und wabern leicht auf und ab. burst(): Marker ploppen
+   kurz auf, dann kommt die Figur. Danach (Entscheidung 2026-10-12)
+   bleiben sie STILL auf den Ecken stehen (Zustand „stay", kein Wabern) —
    mit der Figur, im Ruhezustand und beim Verlust (faden mit der Szene,
-   js/sceneFade.js). Bis Build 98 fadeten sie im Burst aus.
+   js/sceneFade.js).
    • tapPlane: unsichtbare Karten-Plane NUR für den Tap-Raycast (three.js-
      Raycaster ignoriert das visible-Flag — bewusst genutzt).
    Optik-Werte im ACTFX-Dashboard (js/config.js) → Dev-Panel-Regler.
    Painter's-Algorithm-Regeln: depthTest false, KEIN depthWrite, Reihenfolge
    allein über renderOrder: Marker -1 · Icon-Schatten 0.4 · Hüpf-Icon 0.6 ·
    Körper 0 · Kopf 1 · Gesicht 2 (rig.js) · Blase 20 (speechBubble.js).
-   2026-10-12 (Michael, Build 101): Marker von 0.5 auf -1 — mit 0.5 lagen sie
+   2026-10-12: Marker von 0.5 auf -1 — mit 0.5 lagen sie
    zwischen Körper und Kopf, eine Ecke HINTER der Figur wurde über den Körper
    gezeichnet (fiel erst auf, seit die Marker mit der Figur stehen bleiben).
    Die Marker liegen flach auf der Karte, die Figur steht darauf → die Figur
@@ -28,7 +27,7 @@ import { progress } from "./util.js";
 const VB = 32.5934;
 const L_PATH = [[18.5188, 2.2219], [18.5188, 14.0744], [30.3713, 14.0744], [30.3713, 30.3713],
                 [2.2219, 30.3713], [2.2219, 2.2219]];
-// Lokal-Prototyp 2026-09-04 (ACTFX.hopper): Handy-Icon hüpft auf der
+// 2026-09-04 (ACTFX.hopper): Handy-Icon hüpft auf der
 // Kartenmitte — Icon-Sprite aufrecht (wie die Figur), Schatten als schwarze
 // Silhouette flach auf der Karte, beides NearestFilter (harte Pixelkanten).
 const ICON_URL = "./assets/ui/icon-handy/neutral.png";

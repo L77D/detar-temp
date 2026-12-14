@@ -1,43 +1,36 @@
 /* =============================================================================
-   DETAR — Tracker „8lerp" (Build 105, 2026-10-13): die Nulllinie 8roh plus
-   genau zwei Dinge, sonst nichts. Einziger Tracker seit Build 111; arSession.js
-   baut ihn direkt (die Auswahl ?tracker= ist seit Build 124 raus).
+   DETAR — Tracker „8lerp" (2026-10-13): die Messung der 8th-Wall-Engine plus
+   genau zwei Dinge, sonst nichts. arSession.js baut ihn direkt.
 
-   Michael 2026-10-13: „die Summe der Filter in alt und neu macht die UX
-   ruckelig; 8roh ist in manchen Fällen gut, aber ein paar Grundlagen fehlen."
-   Deshalb kein Modus (Ruhe/Bewegt), keine Dead-Zone, kein Median, keine
-   Ausreißer-Regel, kein Snap, keine Extrapolation, kein Gyro-Delta, keine
-   Haltezeit — nur:
+   Entscheidung 2026-10-13: mehr Filter machen die UX ruckelig. Deshalb kein
+   Modus (Ruhe/Bewegt), keine Dead-Zone, kein Median, keine Ausreißer-Regel,
+   kein Snap, keine Extrapolation, kein Gyro-Delta, keine Haltezeit — nur:
    1. LERP/SLERP im Render-Takt auf die letzte Messung (das übliche Rezept für
       8th-Wall-Bildziele): framerate-unabhängig exponentiell, a = 1 − exp(−dt/τ)
       mit τ = STAB.lerpPosMs / lerpRotMs. Glättet die Treppe der 20–30-Hz-
       Messungen; Nachlauf bei gleichmäßiger Bewegung ≈ τ. τ = 0 → 1:1.
    2. SCHWERKRAFT-SCHIEDSRICHTER auf jeder Messung (js/poseArbiter.js) gegen
       den Pose-Flip. Referenz „oben": Gyro-Lage, wo sie ohne Abfrage vorliegt
-      (Android), sonst Bildschirm-oben (Q_SCREEN_UP, seit Build 113 — vorher
-      ohne Gyro passiv; die iOS-Bewegungsabfrage ist weg).
+      (Android), sonst Bildschirm-oben (Q_SCREEN_UP).
 
    Bei Verlust sofort unsichtbar (SceneFade blendet in CHOREO.lostFadeMs aus);
    beim Wiederfinden gleitet die Pose von der letzten Stelle her (kein Snap).
    Die erste Messung überhaupt setzt den Zustand direkt — es gibt nichts, von
    dem aus zu gleiten wäre.
 
-   Eine nicht-endliche Messung wird gezählt und NICHT zum Ziel: anders als 8roh
-   hat diese Variante Zustand, ein Lerp auf NaN bliebe für immer NaN. Das ist
-   nicht der NaN-Schutz als Baustein (der wäre ein zusätzlicher Filter), nur die
-   Bedingung, dass der Zustand überlebt.
+   Eine nicht-endliche Messung wird gezählt und NICHT zum Ziel: ein Lerp auf
+   NaN bliebe für immer NaN.
 
-   Zurückgestellt (Michael 2026-10-13, „für später merken"): kurze Haltezeit bei
-   Verlust, Snap beim Wiederfinden, NaN-Schutz, Gyro-Brücke/-Kompensation.
-   Erwartbar am Gerät: der Inhalt hinkt einer Handy-Drehung um ≈ τ hinterher
-   (rein kamera-relative Glättung) — schwimmt er, ist die Gyro-Kompensation
-   der nächste Kandidat.
+   Zurückgestellt (Entscheidung 2026-10-13): kurze Haltezeit bei Verlust, Snap
+   beim Wiederfinden, NaN-Schutz, Gyro-Brücke/-Kompensation. Erwartbar am
+   Gerät: der Inhalt hinkt einer Handy-Drehung um ≈ τ hinterher (rein
+   kamera-relative Glättung) — schwimmt er, ist die Gyro-Kompensation der
+   nächste Kandidat.
 
-   Schalter: 1 enabled (aus = Messung 1:1) und 10 gravityArbiter wirken; 2–9
-   ohne Wirkung. Schnittstelle (arSession.js, ?stats): constructor(target, gyro) +
-   measure(matrix), onFound/onLost/reacquire/tick/snapshot. Kein DOM, in Node
-   testbar (tests/tracker.test.mjs).
-   ============================================================================= */
+   Schalter: 1 enabled (aus = Messung 1:1) und 10 gravityArbiter wirken.
+   Schnittstelle (arSession.js, ?stats): constructor(target, gyro) +
+   measure(matrix), onFound/onLost/reacquire/tick/snapshot. Kein DOM.
+============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";
 import { STAB } from "./config.js";
 import { finiteVec, finiteQuat } from "./util.js";
@@ -95,7 +88,7 @@ export class Tracker8lerp {
   }
 
   /* Schwerkraft-Schiedsrichter (poseArbiter.js): nur auf echten Messungen.
-     Referenz „oben" = Gyro-Lage, wenn frisch da, sonst Bildschirm-oben (Build 113). */
+     Referenz „oben" = Gyro-Lage, wenn frisch da, sonst Bildschirm-oben. */
   arbitrate(p, q) {
     if (!STAB.gravityArbiter) { this.arb.active = false; this.arb.flipped = false; this.arb.quelle = "—"; return; }
     const qGyro = this.gyro?.getOrientation() ?? null;

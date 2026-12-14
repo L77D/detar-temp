@@ -1,27 +1,22 @@
 /* =============================================================================
    DETAR — AR-Sitzung: 8th-Wall-Engine laden, Kamera-Pipeline aufsetzen, die
-   Bildpose in die kamera-relative Rohpose des PoseStabilizers übersetzen und
-   die Szene (js/experience.js) daran hängen. Bis Build 86 Teil von main.js
-   (startAR, detarPipelineModule, loadEngine, loadTargetData, Engine-Variante),
-   seit Refactoring Stufe 3b eigenes Modul; main.js ruft nur noch
-   preloadEngine() im Boot und startAR() aus der Start-Geste.
+   Bildpose in die kamera-relative Rohpose des Trackers übersetzen und die
+   Szene (js/experience.js) daran hängen. main.js ruft preloadEngine() im Boot
+   und startAR() aus der Start-Geste.
 
-   TRACKING (seit 2026-09-09, Branch 8thwall-image-targets): Die Kamera und die
-   Bilderkennung liefert die Open-Source-8th-Wall-Engine (MIT, ohne SLAM). Sie
-   läuft in einer eigenen Kamera-Pipeline (XR8.run) — KEIN SLAM/World-Tracking
-   (disableWorldTracking: true), kein Niantic-Cloud-Aufruf, kein API-Key. Die
-   Engine wird ERST in der Start-Geste geladen (Splash → „Scan starten"), vorher
-   läuft weder Skript noch Kamera. Die Bildpose kommt als Event
-   (reality.imagefound / imageupdated / imagelost) in Szenen-Koordinaten und wird
-   hier in die KAMERA-relative Rohpose umgerechnet, die der PoseStabilizer seit
-   dem MindAR-Stand erwartet — Glättung, Gyro-Fusion, Median-Aufsetzen, ?stats
-   und die gesamte Choreographie bleiben unverändert.
+   TRACKING: Kamera und Bilderkennung liefert die Open-Source-8th-Wall-Engine
+   (MIT). Sie läuft in einer eigenen Kamera-Pipeline (XR8.run) — KEIN
+   SLAM/World-Tracking (disableWorldTracking: true), kein Cloud-Aufruf, kein
+   API-Key. Die Engine wird ERST in der Start-Geste geladen, vorher läuft weder
+   Skript noch Kamera. Die Bildpose kommt als Event (reality.imagefound /
+   imageupdated / imagelost) in Szenen-Koordinaten und wird hier in die
+   KAMERA-relative Rohpose umgerechnet, die der Tracker erwartet.
 
    SKALIERUNG: Die Anchor-Scale wird auf die KARTENBREITE in Szeneneinheiten
    gesetzt (8th Wall: scale × scaledWidth; der 3:4-Crop des Targets behält die
-   volle Kartenbreite, s. docs/8thwall-migration.md). Damit ist eine Anchor-
-   Einheit = eine Kartenbreite — genau wie bei MindAR — und worldRoot.scale =
-   1/cardWidth lässt alle getunten Werte (Lauffeld, Bubble, Sprünge …) gelten.
+   volle Kartenbreite). Damit ist eine Anchor-Einheit = eine Kartenbreite, und
+   worldRoot.scale = 1/cardWidth lässt alle getunten Werte (Lauffeld, Blase,
+   Sprünge …) gelten.
    ============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";
 import { SCENE, CAM } from "./config.js";
@@ -109,7 +104,7 @@ async function loadTargetData(card, design) {
   data.imagePath = new URL(lum || data.imagePath, base).href;
   // Karte liegt in der Hand → beweglich (kein „static target"). Physische
   // Breite = Kartenbreite des Designs in daten.json (breiteMm, Standard
-  // 63 mm laut Druckspezifikation; bis Build 56 SCENE.cardWidth = 59 mm):
+  // 63 mm laut Druckspezifikation):
   // damit ist detail.scale metrisch; die Figur hängt davon nicht ab
   // (Anchor-Einheit = Kartenbreite, s. Kopfkommentar).
   data.moveable = true;
@@ -118,16 +113,15 @@ async function loadTargetData(card, design) {
 }
 
 /* --------------------------------------------------------------------------
-   AR-Modus (8th Wall Image Targets). Tracking-Glättung: eigener PoseStabilizer
-   (One-Euro + SLERP + Dead-Zone + Lost-Hold + Median-Aufsetzen) zwischen
-   Rohpose und Figur — die Figur hängt unter stabRoot (Kind der KAMERA, weil
-   der Stabilizer kamera-relativ arbeitet); `anchor` ist eine Gruppe außerhalb
-   der Szene, deren Matrix pro Frame aus der 8th-Wall-Bildpose gebaut wird
-   (Kamera⁻¹ × Bild, Scale = Kartenbreite). Der Stabilizer schreibt die
+   AR-Modus (8th Wall Image Targets). Tracking-Glättung: Tracker 8lerp
+   (js/tracker8lerp.js) zwischen Rohpose und Figur — die Figur hängt unter
+   stabRoot (Kind der KAMERA, weil der Tracker kamera-relativ arbeitet);
+   `anchor` ist eine Gruppe außerhalb der Szene, deren Matrix pro Frame aus
+   der 8th-Wall-Bildpose gebaut wird (Kamera⁻¹ × Bild, Scale =
+   Kartenbreite). Der Tracker schreibt die
    geglättete Pose + Sichtbarkeits-WUNSCH in `poseTarget` (Proxy außerhalb der
-   Szene, Build 99); preTick kopiert die Pose nach stabRoot, SceneFade macht aus
-   dem Wunsch eine Deckkraft-Rampe (kein harter Schnitt bei Verlust). NaN-Schutz
-   und Behavior-Pause bei Verlust bleiben wie gehabt.
+   Szene); preTick kopiert die Pose nach stabRoot, SceneFade macht aus
+   dem Wunsch eine Deckkraft-Rampe (kein harter Schnitt bei Verlust).
 
    Aufgelöst wird das Promise, sobald die Kamera läuft und die Szene steht
    (onStart); verworfen bei Kamera-Fehler (onCameraStatusChange „failed" →
@@ -150,7 +144,7 @@ export async function startAR(ctx) {
 
   // Canvas für Kamerabild + Szene. Die Engine liest canvas.width/height jeden
   // Frame und passt Renderer/Projektion an (onCanvasSizeChange) — Größe setzen
-  // wir selbst: CSS-Größe × PixelRatio, gecappt (CAM.maxPixelRatio, Finding 2:
+  // wir selbst: CSS-Größe × PixelRatio, gecappt (CAM.maxPixelRatio:
   // Cap 2 statt 3 auf iPhones gibt der Vision-Schleife GPU-Luft).
   const canvas = document.createElement("canvas");
   canvas.id = "xr-canvas";
@@ -181,10 +175,9 @@ export async function startAR(ctx) {
     ]);
     XR8.run({
       canvas,
-      // Rig V2 mit Gesichtsmaske (Build 114): die Maske schneidet Augen, Brauen
-      // und Mund per Stencil — die Engine legt den WebGL-Kontext an und fordert
-      // von sich aus keinen Stencil-Puffer. Nur für Figuren mit Maske gesetzt;
-      // alle anderen Karten starten mit demselben Kontext wie bis Build 113.
+      // Figur mit Gesichtsmaske: die Maske schneidet Augen, Brauen und Mund per
+      // Stencil — die Engine legt den WebGL-Kontext an und fordert von sich aus
+      // keinen Stencil-Puffer. Nur für Figuren mit Maske gesetzt.
       ...(ctx.card.figur?.ebenen?.maske ? { glContextConfig: { stencil: true } } : {}),
       cameraConfig: { direction: XR8.XrConfig.camera().BACK },
       // ANY statt MOBILE: ohne World-Tracking läuft Bildtracking auch am
@@ -196,13 +189,12 @@ export async function startAR(ctx) {
 
 /* Unser Kamera-Pipeline-Modul: baut in onStart die Szene auf (nach dem
    Threejs-Modul, damit XR8.Threejs.xrScene() steht), tickt in onUpdate und
-   übersetzt die Bild-Events in die bisherigen Hooks (Stabilizer, Controller,
-   Suchrahmen, Karte-verloren-Hinweis). Ereignis-Zuordnung zu MindAR:
-     anchor.onTargetFound → reality.imagefound
-     (Pose-Update)        → reality.imageupdated  (nur wenn sich die Pose ändert;
-                                                    sonst „stale" wie bei MindAR)
-     anchor.onTargetLost  → reality.imagelost
-     (Target geladen)     → reality.imagescanning */
+   übersetzt die Bild-Events in die Hooks (Tracker, Controller, Suchrahmen,
+   Karte-verloren-Hinweis):
+     reality.imagefound    Karte erkannt
+     reality.imageupdated  neue Pose (nur wenn sich die Pose ändert)
+     reality.imagelost     Karte verloren
+     reality.imagescanning Target geladen */
 function detarPipelineModule(XR8, ctx, { resolve, reject }) {
   const { card, design, gyro, log, StatsOverlay } = ctx;
   let exp = null, stab = null, stats = null, cam = null;
@@ -216,8 +208,8 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
   const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 
   // Karte verloren: Support-Zeile mit Icon oben über dem Suchrahmen (mock 05;
-  // seit Build 99 erst nach CHOREO.trackingLostMs, zusammen mit dem Suchrahmen,
-  // Hook onSearch des CardControllers). Das Menü bleibt stehen und friert ein.
+  // erst nach CHOREO.trackingLostMs, zusammen mit dem Suchrahmen, Hook
+  // onSearch des CardControllers). Das Menü bleibt stehen und friert ein.
   const hint = el("lostHint");
   const lost = buildSupport("gefunden", [{ text: "Halte auf die Karte" }]);
   lost.icon.stop();
@@ -228,7 +220,7 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
      behält die volle Kartenbreite, also Kartenbreite = scale × scaledWidth.
      Wird jeden Frame gerechnet (Kamera-Matrix des aktuellen Frames, vom
      Threejs-Modul gesetzt); ohne neue Messung bleibt die Matrix bitidentisch →
-     der Stabilizer sieht den Frame korrekt als „stale". */
+     der Tracker sieht den Frame korrekt als „stale". */
   function updateAnchor(camera) {
     const d = latest;
     if (!d) return;
@@ -243,14 +235,14 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
     anchor.matrix.multiplyMatrices(_camInv, _img);
   }
 
-  /* Suchrahmen + „Halte auf die Karte" (Build 99, Michael 2026-10-12): kommen
+  /* Suchrahmen + „Halte auf die Karte" (2026-10-12): kommen
      nach CHOREO.trackingLostMs Verlust zurück wie am Anfang, beim Fund sofort
      weg. Der Text steht mittig unter dem Rahmen — außer im Ruhezustand, dort
      trägt ihn die Panel-Zeile (controller.lostHintWanted). */
   function setSearch(on) {
     document.body.classList.toggle("scanning", on);
-    // body.wieder-suchen: Rahmen + Hinweis blenden in 300 ms ein (css/app.css,
-    // Build 103) — nur nach einem Verlust, der Start bleibt ohne Fade
+    // body.wieder-suchen: Rahmen + Hinweis blenden in 300 ms ein (css/app.css)
+    // — nur nach einem Verlust, der Start bleibt ohne Fade
     document.body.classList.toggle("wieder-suchen", on);
     if (cameraFailed) return; // „Kamera unterbrochen" bleibt stehen
     const show = on && exp.controller.lostHintWanted;
@@ -262,7 +254,7 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
     latest = detail;
     fresh = true;
     document.body.classList.remove("scanning"); // erste Erkennung (danach regelt es setSearch)
-    updateAnchor(cam); // Pose steht, BEVOR der Stabilizer aufsetzt
+    updateAnchor(cam); // Pose steht, BEVOR der Tracker aufsetzt
     stab.onFound();
     const { controller } = exp;
     controller.onCardSeen(); // greeted-Flag: Choreographie nur beim ersten Mal
@@ -313,15 +305,15 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
       cam = camera;
       glState = renderer.state;
 
-      // Rohpose-Träger (Ersatz für MindARs anchor.group): NICHT in der Szene,
-      // matrixAutoUpdate aus — nur die Matrix zählt (der Stabilizer liest sie).
+      // Rohpose-Träger: NICHT in der Szene, matrixAutoUpdate aus — nur die
+      // Matrix zählt (der Tracker liest sie).
       anchor = new THREE.Group();
       anchor.matrixAutoUpdate = false;
 
       // Geglätteter Träger als KIND DER KAMERA (kamera-relative Pose). Der
       // Tracker schreibt in den Proxy poseTarget (nicht in der Szene; visible =
       // Wunsch des Trackers), preTick überträgt die Pose, SceneFade die
-      // Sichtbarkeit als Rampe (Build 99).
+      // Sichtbarkeit als Rampe.
       stabRoot = new THREE.Group();
       stabRoot.matrixAutoUpdate = false;
       camera.add(stabRoot);
@@ -375,8 +367,8 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
 
     onUpdate: () => { exp?.loop(); },
 
-    // Stencil-Test nach der Szene AUS (Build 115, 2026-12-04, Fehler am iPhone
-    // mit Karte 001): three.js lässt den Zustand des zuletzt gezeichneten
+    // Stencil-Test nach der Szene AUS (2026-12-04, Fehler am iPhone mit
+    // Gesichtsmaske): three.js lässt den Zustand des zuletzt gezeichneten
     // Materials stehen — bei Figuren mit Gesichtsmaske „nur wo Stencil = 1".
     // Im nächsten Frame zeichnet XR8.GlTextureRenderer das Kamerabild dann
     // ebenfalls nur dort: das Bild friert ein, die Szene zieht Spuren. Unser
