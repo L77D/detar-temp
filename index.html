@@ -188,6 +188,27 @@
       <p class="perm-text perm-text--small">Du hast keine Karte? Frag in deiner Schule oder am Messestand danach.</p>
     </div>
 
+    <!-- MasterCard (?k=MC, internes Werkzeug, nicht in der Export-Version):
+         Karte und Fassung wählen, dann läuft sie auf dem Erkennungsbild der
+         MasterCard (body.master, js/masterCard.js). Ohne Entwurf, schlichter
+         Standard aus den Bausteinen dieser Bildschirme. -->
+    <div class="perm-screen mc-screen" id="masterScreen">
+      <p class="perm-title px-title">MasterCard</p>
+      <label class="perm-text mc-label" for="mcCode">Nummer oder Code der Karte</label>
+      <input class="pf-url mc-feld" id="mcCode" type="text" placeholder="z. B. 004 oder 2C"
+             autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+      <div class="mc-fassung" id="mcFassung" role="group" aria-label="Fassung">
+        <button type="button" data-f="S" aria-pressed="true">Schule</button>
+        <button type="button" data-f="B" aria-pressed="false">Business</button>
+        <button type="button" data-f="P" aria-pressed="false">Public</button>
+      </div>
+      <label class="perm-text mc-label" for="mcLink">oder Link einfügen</label>
+      <input class="pf-url mc-feld" id="mcLink" type="text" placeholder="z. B. detar.io/2C/B"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <p class="perm-text perm-text--small mc-treffer" id="mcTreffer"></p>
+      <button id="mcStart" class="d-btn d-btn--start d-btn--perm" disabled><span>Starten</span></button>
+    </div>
+
     <div class="perm-screen pf-screen" id="preflightScreen">
       <p class="perm-title px-title" id="pfTitle">Bitte im Browser öffnen</p>
       <p class="perm-text" id="pfText"></p>

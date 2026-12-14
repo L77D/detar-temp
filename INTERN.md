@@ -7,7 +7,7 @@ GitHub Pages ausgeliefert und trägt die echten Karten. `L77D/v2tracker` ist sei
 2026-12-14 nur noch Archiv (Tests, Werkzeuge, Doku); gearbeitet wird nur hier.
 
 Engine ursprünglich kopiert aus `L77D/v2tracker` (`main`, Build 111, Stand
-2026-10-15), seitdem bis Build 121 nachgezogen; Stand hier: Build 127.
+2026-10-15), seitdem bis Build 121 nachgezogen; Stand hier: Build 130.
 
 **Karten** (`karten/katalog.json`, seit Build 127 heißen die Ordner wie der
 Code im gedruckten Kurzlink, alte Nummer im Feld `nr`): `2F` (alt `001`)
@@ -17,6 +17,18 @@ Gleisbauer*in (STRABAG Rail) · `25` (alt `005`) Elektroniker*in für
 Betriebstechnik (E.DIS) · `11` (alt `demo`; „Musterbetrieb", neutrale
 Beispielfassung mit Platzhalter-Logo) · Testkarte `rig` (`?k=rig`, gleiche
 gedruckte DEMO-Karte scannen; nicht im Export).
+
+**MasterCard (Build 130, 2026-12-14, internes Werkzeug):** `?k=MC` —
+gedruckte Karte mit dem Testdruck **P05**, auf der jede Karte laufen kann.
+Auswahl-Bildschirm: Nummer oder Code (`004`, `2C`, `demo`), Fassung
+Schule/Business/Public oder ein eingefügter Link (`detar.io/2C/B`,
+`…?k=2C&f=B`, alte Links wie `?k=004P`); „Starten" nur bei einem Treffer
+unter den aktiven Karten mit Ziffer-Id (ohne `rig`). Figur, Dialog und Fassung
+kommen von der gewählten Karte aus diesem Repo, das Erkennungsbild aus
+`karten/MC/`. Katalog-Feld `"master": true`. **Nicht im Export:** Mit
+`EXPORT_VERSION` ist `?k=MC` eine unbekannte Karte; der Export lässt
+`karten/MC/` und den Katalog-Eintrag weg. Code: `js/masterCard.js`,
+`findeKarte()` in `js/kartenLader.js`, Boot in `js/main.js`.
 
 **Links (Build 127):** `?k=2C` = Schule, `?k=2C&f=B` = Business, `?k=2C&f=P`
 = Public; mit Rewrite auf dem Server auch `/2C`, `/2C/S`, `/2C/B`, `/2C/P`

@@ -76,7 +76,22 @@ async function boot() {
   // Karte laden (?k=<id> gegen karten/katalog.json, Design per ?d=<id>).
   // Unbekannte Karte/Design: Hinweis in der Fehlerzeile des Splash, Button
   // bleibt aus — statt einer leeren Seite nach dem Klick (Target-404).
-  const resolved = await ladeKarte(params);
+  let resolved = await ladeKarte(params);
+  // MasterCard (?k=MC, js/masterCard.js): erst Karte und Fassung wählen, dann
+  // läuft die gewählte Karte auf dem Erkennungsbild der MasterCard. Der Tipp
+  // auf „Starten" dort ist schon die Start-Geste — danach startet sie selbst.
+  let masterStart = false;
+  if (resolved.master) {
+    if (blocked) { showPreflightScreen(blocked); return; }
+    const { masterAuswahl } = await import("./masterCard.js");
+    document.body.classList.add("master");
+    const wahl = await masterAuswahl(resolved.auswahl, startGeste);
+    const masterDesign = resolved.design;
+    resolved = await ladeKarte(new URLSearchParams({ k: wahl.k, f: wahl.f }));
+    document.body.classList.remove("master");
+    if (resolved.card) resolved.design = masterDesign;
+    masterStart = true;
+  }
   FASSUNG = resolved.fassung || "firma";
   // Ohne ?k startet keine Karte: Auffang-Seite statt Splash —
   // Vorrang vor der Vorabprüfung, denn ohne Karte gibt es nichts zu starten.
@@ -144,21 +159,8 @@ async function boot() {
   } catch (e) { /* Fallback mono */ }
 
   const btn = el("launchButton");
-  btn.disabled = false;
-  btn.addEventListener("click", async () => {
+  const starte = async () => {
     btn.disabled = true; // Spinner während Kamera/Tracking hochfahren
-    // Sound MUSS in der User-Geste initialisiert werden (AudioContext-Unlock) — VOR allen awaits.
-    sound.init();
-    sound.uiTap();
-    // Gyro-Lage (nur Referenz „oben" für den Schiedsrichter): Listener setzen,
-    // KEINE iOS-Bewegungsabfrage (Entscheidung 2026-10-28): parallel zur
-    // Kamera-Abfrage endete sie auf iPhones in „Ohne Kamera geht's nicht".
-    // Ohne Erlaubnis liefert iOS keine Events → Bildschirm-oben
-    // (js/poseArbiter.js).
-    if (!DESKTOP_MODE && GYRO.enabled && !params.has("nogyro")) {
-      ctx.gyro = new GyroFusion();
-      ctx.gyro.enable();
-    }
     try {
       if (DESKTOP_MODE) await desktop.startDesktop(ctx);
       else await startAR(ctx);
@@ -169,7 +171,28 @@ async function boot() {
       showStartError(err);
       btn.disabled = false;
     }
-  });
+  };
+  // MasterCard: die Geste lag auf deren „Starten" → sofort los
+  if (masterStart) { starte(); return; }
+  btn.disabled = false;
+  btn.addEventListener("click", () => { startGeste(); starte(); });
+}
+
+/* Was in der User-Geste passieren MUSS, synchron VOR allen awaits: Sound
+   (AudioContext-Unlock) und Gyro-Listener. Aufrufer: Klick auf „Starten" im
+   Splash bzw. auf dem Auswahl-Bildschirm der MasterCard. */
+function startGeste() {
+  sound.init();
+  sound.uiTap();
+  // Gyro-Lage (nur Referenz „oben" für den Schiedsrichter): Listener setzen,
+  // KEINE iOS-Bewegungsabfrage (Entscheidung 2026-10-28): parallel zur
+  // Kamera-Abfrage endete sie auf iPhones in „Ohne Kamera geht's nicht".
+  // Ohne Erlaubnis liefert iOS keine Events → Bildschirm-oben
+  // (js/poseArbiter.js).
+  if (!DESKTOP_MODE && GYRO.enabled && !params.has("nogyro")) {
+    ctx.gyro = new GyroFusion();
+    ctx.gyro.enable();
+  }
 }
 
 /* Startfehler. Kamera abgelehnt → eigener Bildschirm ohne Kamerabild

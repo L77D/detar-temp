@@ -1,0 +1,7 @@
+{
+  "format": 3,
+  "id": "MC",
+  "designs": [
+    { "id": "p05", "name": "Testdruck P05 (Motiv der Karte 000 aus v2tracker)", "target": "targets/p05.json", "breiteMm": 63 }
+  ]
+}
