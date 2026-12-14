@@ -2,12 +2,13 @@
    DETAR — Fassung (Edition) der Karte: Schule, Business oder Public.
 
    Entscheidung 2026-12-04: drei Fassungen für drei Zielgruppen, jede
-   mit eigenem Kartenbild. Der Unterschied steckt im QR-Code, ein Kartenordner:
-     ?k=001    Schule    ("schule") — Firmentexte, aber OHNE Link-Frage und
+   mit eigenem Kartenbild. Der Unterschied steckt im QR-Code, ein Kartenordner
+   (Link-Grammatik und alte Links: js/kartenLader.js):
+     ?k=2C     Schule    ("schule") — Firmentexte, aber OHNE Link-Frage und
                          ohne Logo/Firmenname im Splash
-     ?k=001B   Business  ("firma")  — Logo/Firmenname im Splash, Link zur
+     ?k=2C&f=B Business  ("firma")  — Logo/Firmenname im Splash, Link zur
                          Ausbildungsseite im Dialog
-     ?k=001P   Public    ("public") — neutral, ohne Firmenbezug
+     ?k=2C&f=P Public    ("public") — neutral, ohne Firmenbezug
 
    prepareCard() liefert eine KOPIE der Karte für die gewählte Fassung:
    • Fragen mit `branded: true` (heute: die Link-Frage) gibt es nur in der

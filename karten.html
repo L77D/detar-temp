@@ -32,7 +32,7 @@
 </head>
 <body>
   <h1>DETAR — Kartendesigns</h1>
-  <p class="sub">Quelle: <code>karten/katalog.json</code> + <code>karten/&lt;id&gt;/daten.json</code> (designs) · QR-Code scannen oder „Starten" tippen → App mit <code>?k=&lt;karte&gt;</code> (Schule), <code>?k=&lt;karte&gt;B</code> (Business = Firmenfassung) bzw. <code>?k=&lt;karte&gt;P</code> (Public); Karten mit Namen statt Nummer (Testkarten) kennen nur die Firmenfassung ohne Buchstaben; <code>&amp;d=&lt;design&gt;</code> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld <code>qr</code>) zeigen den Link wie gedruckt, z. B. <code>?karte=p01</code>.</p>
+  <p class="sub">Quelle: <code>karten/katalog.json</code> + <code>karten/&lt;id&gt;/daten.json</code> (designs) · QR-Code scannen oder „Starten" tippen → App mit <code>?k=&lt;code&gt;</code> (Schule), <code>?k=&lt;code&gt;&amp;f=B</code> (Business = Firmenfassung) bzw. <code>?k=&lt;code&gt;&amp;f=P</code> (Public) — auf einem Server mit Rewrite auch als Pfad <code>/&lt;code&gt;/B</code>; Testkarten, deren Id nicht mit einer Ziffer beginnt, kennen nur die Firmenfassung; <code>&amp;d=&lt;design&gt;</code> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld <code>qr</code>) zeigen den Link wie gedruckt, z. B. <code>?karte=p01</code>.</p>
   <p class="flags">
     Zusatz-Flags im Link:
     <label><input type="checkbox" id="fStats" checked /> <code>stats</code> (Diagnose)</label>
@@ -150,19 +150,18 @@
             render();
           };
           holeJson("./karten/" + eintrag.id + "/daten.json", function (karte) {
-            // Je Fassung (Schule ?k=<nr>, Business ?k=<nr>B, Public ?k=<nr>P)
+            // Je Fassung (Schule ?k=<code>, Business ?k=<code>&f=B, Public ?k=<code>&f=P)
             // eine Kachel pro Design; Standard = erstes Design der
             // Fassung. Hat die Karte kein Design der Fassung, nimmt sie das erste
-            // Design (wie js/kartenLader.js) — dann aber über ?k=<nr>[B|P], nie
+            // Design (wie js/kartenLader.js) — dann aber über ?k=<code>[&f=B|P], nie
             // über dessen gedruckten Link (qr): der trägt die Fassung des Designs.
-            // Die Buchstaben versteht der Lader nur hinter einer Nummer; Karten mit
-            // anderer Id (z. B. „demo") laufen ohne Buchstaben in der Firmenfassung
-            // und bekommen nur diese Kacheln.
+            // Karten, deren Id nicht mit einer Ziffer beginnt (Testkarte „rig"),
+            // laufen ohne f in der Firmenfassung und bekommen nur diese Kachel.
             var ds = karte.designs || [];
             proKarte[eintrag.id] = [];
-            var nummer = /^\d+$/.test(eintrag.id);
+            var nummer = /^\d/.test(eintrag.id);
             var fassungen = nummer
-              ? [{ f: "schule", suffix: "", name: "Schule" }, { f: "firma", suffix: "B", name: "Business" }, { f: "public", suffix: "P", name: "Public" }]
+              ? [{ f: "schule", suffix: "", name: "Schule" }, { f: "firma", suffix: "&f=B", name: "Business" }, { f: "public", suffix: "&f=P", name: "Public" }]
               : [{ f: "firma", suffix: "", name: "Firma" }];
             for (var f = 0; f < fassungen.length; f++) {
               var fa = fassungen[f];

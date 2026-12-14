@@ -7,39 +7,45 @@ GitHub Pages ausgeliefert und trägt die echten Karten. `L77D/v2tracker` ist sei
 2026-12-14 nur noch Archiv (Tests, Werkzeuge, Doku); gearbeitet wird nur hier.
 
 Engine ursprünglich kopiert aus `L77D/v2tracker` (`main`, Build 111, Stand
-2026-10-15), seitdem bis Build 121 nachgezogen; Stand hier: Build 123.
+2026-10-15), seitdem bis Build 121 nachgezogen; Stand hier: Build 127.
 
-**Karten** (`karten/katalog.json`): `001` Elektroniker*in für Betriebstechnik
-(SIEMENS) · `002` Elektro- und Informationstechnik – duales Studium (SIEMENS) ·
-`004` Gleisbauer*in (STRABAG Rail) · `005` Elektroniker*in für Betriebstechnik
-(E.DIS) · `demo` (Elektroniker*in für Betriebstechnik bei „Musterbetrieb",
-neutrale Beispielfassung mit Platzhalter-Logo) · Testkarte `rig` (`?k=rig`,
-gleiche gedruckte DEMO-Karte scannen).
+**Karten** (`karten/katalog.json`, seit Build 127 heißen die Ordner wie der
+Code im gedruckten Kurzlink, alte Nummer im Feld `nr`): `2F` (alt `001`)
+Elektroniker*in für Betriebstechnik (SIEMENS) · `2C` (alt `002`) Elektro- und
+Informationstechnik – duales Studium (SIEMENS) · `4` (alt `004`)
+Gleisbauer*in (STRABAG Rail) · `25` (alt `005`) Elektroniker*in für
+Betriebstechnik (E.DIS) · `11` (alt `demo`; „Musterbetrieb", neutrale
+Beispielfassung mit Platzhalter-Logo) · Testkarte `rig` (`?k=rig`, gleiche
+gedruckte DEMO-Karte scannen; nicht im Export).
 
-**Link:** https://l77d.github.io/detar-temp/?karte=demo (auch `?k=demo`)
+**Links (Build 127):** `?k=2C` = Schule, `?k=2C&f=B` = Business, `?k=2C&f=P`
+= Public; mit Rewrite auf dem Server auch `/2C`, `/2C/S`, `/2C/B`, `/2C/P`
+(Skript im Kopf von `index.html`, Regel im README). **Alte Links laufen hier
+weiter** über `nr`: `?k=001` (Schule), `?k=002B` (Business), `?k=004P`
+(Public), `?k=demo` (Business) und die Testdrucke `?karte=<design>`. Die
+heutige detar.io-Weiterleitung zeigt noch auf diese alten Links. Im Export
+für Studio2B entfallen `nr` und damit die alten Links.
 
-- Erkennungsbild = Kartenbild **DEMO** (Elektroniker*in für Betriebstechnik,
-  63 × 88 mm, Stand 2026-10-28; ersetzt das frühere P04-Motiv). Zum Testen die
-  gedruckte DEMO-Karte scannen.
-- **Karte 001, drei Fassungen (Build 117, 2026-12-04), je mit eigenem
-  Kartenbild:** `?k=001` = Schule (Druckvariante S; Texte nennen den Betrieb,
-  aber kein Logo im Startbild und keine Link-Frage), `?k=001B` = Business
-  (Variante B; Logo und Link-Frage „Zeig mir das Praktikum" — bis Build 116
-  das Verhalten von `?k=001`), `?k=001P` = Public (Variante P, neutral).
-  Karten mit Namen (`demo`, `rig`) und `?karte=demo` bleiben Firmenfassung.
+- Erkennungsbild der Karte 11 = Kartenbild **DEMO** (63 × 88 mm, Stand
+  2026-10-28). Zum Testen die gedruckte DEMO-Karte scannen.
+- **Drei Fassungen (Build 117, 2026-12-04), je mit eigenem Kartenbild:**
+  Schule (Druckvariante S; Texte nennen den Betrieb, aber kein Logo im
+  Startbild und keine Link-Frage), Business (Variante B; Logo und Link-Frage),
+  Public (Variante P, neutral). Karten, deren Id nicht mit einer Ziffer
+  beginnt (`rig`), laufen ohne `f` als Business; `?k=11` ohne `f` läuft als
+  Schule (bis Build 126 lief `?k=demo` als Business, der alte Link tut das
+  weiter).
 - **Skill „detar-karte“ (2026-12-04 auf drei Fassungen umgestellt):** Die
   Quelle des Skills liegt nicht in diesem Repo. Meldet `scripts/check-card.mjs`
-  bei `"fassung": "schule"` (Design `2f-s` der Karte 001) einen Fehler, ist
+  bei `"fassung": "schule"` (Design `2f-s` der Karte 2F) einen Fehler, ist
   noch die ältere Fassung installiert — den Skill aktualisieren, nicht die
   Karte ändern. Vorschau je Fassung: viertes Argument `B` oder `P` an
   `preview-card.mjs`. Details: `L77D/v2tracker` → `docs/karte-einbauen.md`,
   letzter Abschnitt.
-- Public-Fassung: `?k=demoP` gibt es nicht (der Alias gilt nur hinter Ziffern);
-  bei Bedarf ein zweites Design mit `"fassung": "public"` anlegen.
 - QR-Code zum Link: `karten.html` im Browser öffnen.
 - Anderes Kartenbild per `&d=<design>` (die Langform `&design=` ist seit
-  Build 124 raus), z. B. Karte 001 auf dem Testdruck P05: `?k=001&d=p05` (Schule) oder
-  `?k=001B&d=p05` (Business).
+  Build 124 raus), z. B. Karte 2F auf dem Testdruck P05: `?k=2F&d=p05`
+  (Schule) oder `?k=2F&f=B&d=p05` (Business).
 - Export-Schalter (Build 124): `js/config.js` → `export const EXPORT_VERSION = false;`. Auf `true` gesetzt (nur im Export für Studio2B) zählen `?dev` und `?tuning` nicht, devPanel.js und tuning.json werden nie geholt.
 - Seit Build 125 laufen alle Karten im Rig V2 (Format 3, `figur/figur.json`); die Demo-Karte nutzt dafür ihre bisherigen sieben Bilder unverändert. Der alte Figurenweg (Format 2, `faceAnimator.js`) ist raus.
 - Seit Build 124 raus: `?tracker=`, `?gyrofrage`, `?timeline` (Theatre.js) und `&design=`.

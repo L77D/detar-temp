@@ -32,8 +32,9 @@ import { el } from "./util.js";
 
 const params = new URLSearchParams(location.search);
 const DESKTOP_MODE = params.has("desktop");
-// Fassung (Entscheidung 2026-12-04): Kartennummer allein = Schule,
-// + B = Business ("firma"), + P = Public (?k=001 · ?k=001B · ?k=001P).
+// Fassung (Entscheidung 2026-12-04): ?k=<code> bzw. Pfad …/<code> = Schule,
+// &f=B bzw. …/<code>/B = Business ("firma"), &f=P bzw. …/<code>/P = Public
+// (alte Links ?k=001 · ?k=001B · ?k=001P laufen weiter, s. kartenLader.js).
 // Nur Business hat Firmenlogo/-name im Splash und die
 // Link-Frage im Dialog (js/edition.js). Bestimmt der Kartenlader
 // (resolved.fassung); steht in der Query, bleibt also beim Neuladen und bei
