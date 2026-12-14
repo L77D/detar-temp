@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DETAR — Kartendesigns</title>
-  <!-- Übersicht der Kartendesigns (2026-09-15; seit Build 63 aus karten/katalog.json
+  <!-- Übersicht der Kartendesigns (aus karten/katalog.json
        + karten/<id>/daten.json → designs): zeigt je Karte × Design Name, Link und
        QR-Code auf index.html?k=<karte>[&d=<design>], damit
        man am Handy zwischen Varianten springen kann. Die Links zeigen auf DIESEN
@@ -61,8 +61,8 @@
         return out;
       }
 
-      // Query eines gedruckten QR-Codes (Feld "qr" des Designs, Testdrucke
-      // Build 80: "l77d.github.io/v2tracker/?karte=p01") — Grammatik unverändert,
+      // Query eines gedruckten QR-Codes (Feld "qr" des Designs, Testdrucke,
+      // z. B. "…/?karte=p01") — Grammatik unverändert,
       // nur der Host ist der aktuelle.
       function druckQuery(k) {
         var i = k.qr ? k.qr.indexOf("?") : -1;
@@ -150,15 +150,14 @@
             render();
           };
           holeJson("./karten/" + eintrag.id + "/daten.json", function (karte) {
-            // Je Fassung (Schule ?k=<nr>, Business ?k=<nr>B, Public ?k=<nr>P —
-            // Build 116) eine Kachel pro Design; Standard = erstes Design der
+            // Je Fassung (Schule ?k=<nr>, Business ?k=<nr>B, Public ?k=<nr>P)
+            // eine Kachel pro Design; Standard = erstes Design der
             // Fassung. Hat die Karte kein Design der Fassung, nimmt sie das erste
             // Design (wie js/kartenLader.js) — dann aber über ?k=<nr>[B|P], nie
             // über dessen gedruckten Link (qr): der trägt die Fassung des Designs.
             // Die Buchstaben versteht der Lader nur hinter einer Nummer; Karten mit
             // anderer Id (z. B. „demo") laufen ohne Buchstaben in der Firmenfassung
-            // und bekommen nur diese Kacheln (2026-10-28, Build 112: bis dahin
-            // führte eine Public-Kachel dort in die Firmenfassung).
+            // und bekommen nur diese Kacheln.
             var ds = karte.designs || [];
             proKarte[eintrag.id] = [];
             var nummer = /^\d+$/.test(eintrag.id);

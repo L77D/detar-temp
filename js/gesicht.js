@@ -1,12 +1,11 @@
 /* =============================================================================
-   DETAR — Gesicht des Rig V2 (Build 114; aus dem Rig-Viewer, E17–E19, E23,
-   E28): drei Kanäle statt dreier ganzer Gesichter — Augen (zwei Bilder,
+   DETAR — Gesicht des Rig V2: drei Kanäle statt dreier ganzer Gesichter — Augen (zwei Bilder,
    Blinzeln in jeder Blickstellung), Brauen (je Seite ein Bild, Zustände als
    Bewegung, springen direkt) und Mund (Ruhemund des Ausdrucks, beim Reden im
    Wechsel mit „offen"). Der Ausdruck kommt aus dem Dialog-Tag (js/ausdruck.js).
 
    Schnittstelle: setTalking, tick, holdFace, showFace, talking, blinkActive,
-   setAusdruck(tag) (bis Build 124 dieselbe wie der FaceAnimator der Legacy-Figur).
+   setAusdruck(tag).
    Besitzt Blick und Kopfgesten und tickt sie mit: im Render-Loop steht dieser
    Tick NACH IdleWander (experience.js), die Gesten addieren sich also auf die
    Kopfhaltung des Wanderns.
@@ -33,7 +32,7 @@ export class Gesicht {
     this.talkOpen = false;
     this.blinkActive = false;
     this.blinkElapsed = 0;
-    this.seite = -1;            // Seite der gehobenen Braue bei „schief" (E19)
+    this.seite = -1;            // Seite der gehobenen Braue bei „schief"
     this.gruss = 0;
     this.zeile = TAG_TABELLE.neutral;
     this.blinkTimer = this.randBlinkInterval();
@@ -98,7 +97,7 @@ export class Gesicht {
     const form = BRAUEN_FORM[brauen] || BRAUEN_FORM.neutral;
     const zx = this.blick.ziel.x;
     if (zx < -0.15) this.seite = -1; else if (zx > 0.15) this.seite = 1;
-    // „schief" ist links gehoben definiert; Blick nach rechts → Seiten tauschen (E19)
+    // „schief" ist links gehoben definiert; Blick nach rechts → Seiten tauschen
     const gespiegelt = brauen === "schief" && this.seite > 0;
     const ziel = gespiegelt ? { l: spiegel(form.r), r: spiegel(form.l) } : form;
     for (const s of ["l", "r"]) {

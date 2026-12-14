@@ -1,33 +1,24 @@
 /* =============================================================================
-   DETAR — Kartenlader (2026-10-06, Build 63): Engine und Karten sind getrennt.
+   DETAR — Kartenlader: Engine und Karten sind getrennt.
 
    Die Engine (js/, css/, assets/, vendor/) liegt einmal zentral; jede Karte ist
    ein reiner Daten-Ordner karten/<id>/ mit daten.json (Beruf, Firma, Logo,
-   Figur, Designs, Vorschau) und dialog.json (Dialog), Figurenbildern,
-   Kartenbildern fürs Tracking (targets/) und Desktop-Vorschau. Seit Build 72
-   (Michael 2026-10-08) zwei Dateien statt einer karte.json; Produktionskarten
-   heißen nach ihrer Nummer (karten/001/ → ?k=001, kurze URLs).
+   Figur, Designs, Vorschau), dialog.json (Dialog), Figur (figur/figur.json +
+   Ebenen), Kartenbildern fürs Tracking (targets/) und Desktop-Vorschau.
    Welche Karte läuft, steht im QR-Code: ?k=<id>. Die Fassung hängt an der
-   Nummer (Build 116, Michael 2026-12-04): ?k=001 = Schule, ?k=001B = Business
-   ("firma"), ?k=001P = Public (Buchstabe auch klein) — gleicher Ordner, je
-   Fassung ein eigenes Erkennungsbild (Design mit "fassung": "schule" | "firma"
-   | "public", sonst das erste Design). Das P gibt es seit Build 75 (Michael
-   2026-10-08, ersetzt das Flag ?public); bis Build 115 war die Nummer ohne
-   Buchstabe die Firmenfassung.
-   Seriennummern spielen im Code keine Rolle. Ohne ?k startet KEINE Karte
-   (Michael 2026-10-08, Build 74) — main.js zeigt dann die Auffang-Seite;
-   einzige Ausnahme ist der Lokal-Prototyp (Doppelklick, keine URL-Parameter),
-   der die erste aktive Karte des Katalogs nimmt (Firmenfassung). das Kartenbild per ?d=<id> (ohne = erstes Design
-   der Karte). Pro Sitzung genau eine Karte und ein Target.
-   Zweite Grammatik nur für die Testdrucke (Build 80): ?karte=<design> (z. B.
-   ?karte=p01) — Karte und Fassung ergeben sich aus dem Design.
+   Nummer: ?k=001 = Schule, ?k=001B = Business ("firma"), ?k=001P = Public
+   (Buchstabe auch klein) — gleicher Ordner, je Fassung ein eigenes
+   Erkennungsbild (Design mit "fassung": "schule" | "firma" | "public", sonst
+   das erste Design). Ohne ?k startet keine Karte — main.js zeigt dann die
+   Auffang-Seite (Ausnahme window.__LOKAL: erste aktive Karte). Das Kartenbild per ?d=<id> (ohne = erstes
+   Design der Fassung). Pro Sitzung genau eine Karte und ein Target.
+   Zweite Grammatik nur für die Testdrucke: ?karte=<design> (z. B. ?karte=p01)
+   — Karte und Fassung ergeben sich aus dem Design.
 
-   FORMAT: daten.json trägt "format" (Nummer des Aufbaus; 3 = Figur im Rig V2:
-   "figur" ist der Pfad einer figur.json mit Rig-Daten und zugeschnittenen
-   Ebenen, Build 114 — einziges Format seit Build 125; 2 = Figur aus ganzen Ebenen
-   (posen, kopf, gesicht) bis Build 124, die Demo-Karte ist umgezogen; 1 = alte karte.json bis
-   Build 71, nicht mehr unterstützt — es gab keine gedruckten Karten). Ändert sich der Aufbau, Nummer hochzählen und ältere Formate
-   hier übersetzen — gedruckte Karten bleiben so lesbar.
+   FORMAT: daten.json trägt "format" (3 = Figur im Rig V2: "figur" ist der Pfad
+   einer figur.json mit Rig-Daten und Ebenen). Ändert sich der Aufbau, Nummer
+   hochzählen und ältere Formate hier übersetzen — gedruckte Karten bleiben so
+   lesbar.
 
    Pfade in daten.json (figur, vorschau, companyLogo, designs[].target) gelten
    relativ zum Kartenordner und werden hier zu absoluten URLs aufgelöst.
@@ -40,19 +31,19 @@ const KATALOG_URL = KARTEN_DIR + "katalog.json";
 export const KARTEN_FORMAT = 3;
 const BREITE_MM_STANDARD = 63; // Druckspezifikation 63 × 88 mm
 
-/* JSON frisch holen (no-store wie bisher bei karten.json/Targets: Safari
+/* JSON frisch holen (no-store: Safari
    cached jede Datei einzeln, eine alte Karte soll nie an neuer Engine hängen). */
 async function holeJson(url) {
-  const res = await fetch(url, { cache: "no-store" }); // (Patch-Anker build-lokal-prototyp.py — Wortlaut halten)
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status + ": " + url);
   return res.json();
 }
 
-/* Figur im Rig V2 (Format 3, Build 114): figur.json → { leinwand?, rig?,
+/* Figur im Rig V2 (Format 3): figur.json → { leinwand?, rig?,
    ebenen: { <name>: { bild, rect: [x, y, w, h] } } } — rect in Pixeln der
    Leinwand, bild relativ zur figur.json. Liefert die Figur für rig.js
    ({ v2, rig, ebenen: {name: {url, rect}}, posen: {pose: url} }) oder einen
-   Fehlertext. Pflicht: koerper_neutral und kopf (docs/figur-rig.md). */
+   Fehlertext. Pflicht: koerper_neutral und kopf. */
 export function figurV2(json, basisUrl) {
   const ebenen = {};
   const posen = {};
@@ -84,16 +75,16 @@ export async function ladeKarte(params) {
   const kartenHinweis = " (Parameter ?k, Katalog: " + KATALOG_URL.slice(2) + ")";
 
   const k = (params.get("k") || "").trim();
-  // Fassung aus der Kartennummer (Build 116, Michael 2026-12-04): Nummer allein
+  // Fassung aus der Kartennummer: Nummer allein
   // = Schule, Nummer + B = Business ("firma"), Nummer + P = Public (Buchstabe
   // groß oder klein), z. B. 001 · 001B · 001P. Karten mit Namen statt Nummer
-  // (Testkarten demo, rig) kennen kein Suffix und bleiben "firma" wie bisher.
+  // (Testkarten demo, rig) kennen kein Suffix und bleiben "firma".
   const nr = /^(\d+)([pPbB])?$/.exec(k);
   let id = nr ? nr[1] : k;
   let fassung = !nr ? "firma" : !nr[2] ? "schule" : /[pP]/.test(nr[2]) ? "public" : "firma";
   let roh = null, druckDesign = null;
 
-  // Testdrucke (Figma „Druck MeinSpiel 63x88", Build 80): deren QR-Codes tragen
+  // Testdrucke: deren QR-Codes tragen
   // ?karte=<design> (z. B. ?karte=p01) statt ?k — gedruckt, also nicht änderbar.
   // Gesucht wird das Design in den aktiven Karten; Fassung = "fassung" des Designs.
   const druck = !id && (params.get("karte") || "").trim().toLowerCase();
@@ -123,8 +114,7 @@ export async function ladeKarte(params) {
   catch (e) { return { error: "Dialog nicht ladbar: " + ordner + "dialog.json", ids: [] }; }
 
   const format = roh.format ?? 1;
-  // Format 2 (Figur aus ganzen Ebenen) gibt es seit Build 125 nicht mehr — die
-  // Demo-Karte ist auf Rig V2 umgezogen, alle Karten tragen Format 3.
+  // Nur Format 3 (Figur im Rig V2); ältere Formate werden nicht mehr gelesen.
   if (typeof format !== "number" || format < 3 || format > KARTEN_FORMAT) {
     return { error: "Karte „" + id + "“ hat Format " + format + ", diese Engine liest bis Format " +
       KARTEN_FORMAT + " — Seite neu laden", ids: [] };
@@ -141,8 +131,7 @@ export async function ladeKarte(params) {
   if (f.fehler) return { error: "Karte „" + id + "“: Figur unvollständig (" + f.fehler + ")", ids: [] };
   const figur = f.figur;
 
-  // Design (Kartenbild fürs Tracking) wählen: ?d=<id> (Test; 2026-12-04;
-  // die Langform ?design=<id> ist seit Build 124 raus) oder das
+  // Design (Kartenbild fürs Tracking) wählen: ?d=<id> oder das
   // erste Design der Fassung ("fassung": "schule" | "firma" | "public", fehlt =
   // "firma"); hat die Karte kein Design dieser Fassung, gilt das erste Design.
   const designs = Array.isArray(roh.designs) ? roh.designs : [];

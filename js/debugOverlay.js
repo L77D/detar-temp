@@ -1,7 +1,7 @@
 /* =============================================================================
    DETAR — Debug-Overlay (pinke Hilfslinien): Lauffeld-Begrenzung + FACE_CAM-
    Kegel + aktuelle Blickrichtung. Aktivieren per ?debug in der URL.
-   Port aus dem Lokal-Prototyp; Kamera-Position kommt aus dem Karten-Frame.
+   Kamera-Position kommt aus dem Karten-Frame.
    ============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";
 import { IDLE } from "./config.js";

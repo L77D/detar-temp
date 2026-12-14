@@ -75,10 +75,10 @@ class SoundDesign {
   questionTap() { if (this.on) this.engine.click(); }        // Frage-Button
   figureJump()  { if (this.on) this.engine.pop(); }          // Figur-Tap: Hüpfer zur Mitte
 
-  /* Anfangston einer Antwort (2026-10-14, Michael): wie das „Blip" beim
+  /* Anfangston einer Antwort (Entscheidung 2026-10-14): wie das „Blip" beim
      Öffnen einer Textbox in alten RPGs — ein kurzes „bi-ip" aus zwei
      steigenden Rechteck-Tönen (Quinte), danach tippt der Text lautlos.
-     Ersetzt die Animalese-Stimme (js/voice.js, bis Build 107) und die Tipp-Ticks. Gerufen
+     Gerufen
      von cardController.say() nur auf Seite 1 einer Antwort. */
   bubbleOpen() {
     if (!this.on || !this.ctx) return;

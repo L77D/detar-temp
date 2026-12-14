@@ -1,6 +1,5 @@
 /* =============================================================================
-   DETAR — PhoneFrame (nur Desktop-Modus): Smartphone-Rahmen wie im
-   Lokal-Prototyp. Rendering + alle App-Overlays (Splash, Bottom-UI, DET-Logo,
+   DETAR — PhoneFrame (nur Desktop-Modus): Smartphone-Rahmen. Rendering + alle App-Overlays (Splash, Bottom-UI, DET-Logo,
    Tracking-Hinweis) leben in einem phone-großen, skalierten Container.
 
    Trick: der Rahmen hat einen CSS-transform — dadurch verankern sich alle

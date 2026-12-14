@@ -7,9 +7,8 @@
   <link rel="stylesheet" href="./css/app.css" />
   <link rel="stylesheet" href="./css/question-menu.css" />
   <!-- three.js 0.160 aus dem Repo (vendor/three/, tree-shaken — s. dortige
-       README); seit 2026-09-09 kein CDN mehr. Neue THREE.*-Klasse im Code →
-       tools/three-slim-entry.js + tools/build-three.sh. KEINE Importmap mehr
-       (Production-Härtung 2026-09-09): Import-Maps brauchen iOS 16.4 /
+       README), kein CDN. Eine neue THREE.*-Klasse im Code braucht ein neu
+       gebautes Bundle. KEINE Importmap: Import-Maps brauchen iOS 16.4 /
        Chrome 89, relative ES-Module-Imports laufen ab iOS 11 / Chrome 61 —
        js/*.js importieren deshalb ../vendor/three/three.module.js direkt. -->
   <!-- 8th-Wall-Engine (Open-Source-Build, MIT, selbst gehostet unter
@@ -118,10 +117,10 @@
   <div id="question-root"></div>
 
   <!-- Splash (liegt über allem, verschwindet mit body.launched).
-       Build 119 (Michael 2026-12-04): Figma „DETAR" Frame new_landing
+       Entscheidung 2026-12-04: Figma „DETAR" Frame new_landing
        (1016:744) — Kopfzeile DET-Logo + „AR-Avatar", Berufsname gelb,
        Firmenlogo auf weißem Band über die ganze Breite, Knopf „Starten"
-       magenta. Das gelbe Punktraster (d-dots, driftet) bleibt (Michael). -->
+       magenta. Das gelbe Punktraster (d-dots, driftet) bleibt. -->
   <div class="splash d-dots" id="splash">
     <div class="splash-head">
       <img class="splash-det" src="./assets/logos/det-logo-weiss.svg" width="106" height="62" alt="Dein Erster Tag" />
@@ -163,7 +162,7 @@
          unten — kein ES-Modul-Support. Befüllt von js/preflight.js bzw. dem
          Inline-Skript; sichtbar über body.preflight-blocked. Der Start-Button
          bleibt in diesem Fall deaktiviert. -->
-    <!-- Auffang-Seite (Build 74, Michael 2026-10-08): ohne ?k startet keine
+    <!-- Auffang-Seite (Entscheidung 2026-10-08): ohne ?k startet keine
          Karte — wer die App ohne QR-Code öffnet, landet hier
          (body.keine-karte, gesetzt von js/main.js). -->
     <div class="perm-screen" id="auffangScreen">

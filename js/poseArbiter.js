@@ -1,29 +1,26 @@
 /* =============================================================================
    DETAR — PoseArbiter: Schwerkraft-Schiedsrichter gegen den „Pose-Flip"
-   (2026-09-15, Michael: Figur liegt flach in der Tischebene zum Betrachter,
+   (Entscheidung 2026-09-15: Figur liegt flach in der Tischebene zum Betrachter,
    Kopf unten, Blasentext auf dem Kopf; stabil, bei zwei Kartenmotiven).
 
    URSACHE (Analyse 2026-09-15): Die ebene Pose-Schätzung hat zwei Lösungen,
    die fast identisch ins Bild projizieren. Die zweite ist die Karte um ihre
    Querachse um 2θ gekippt (θ = Neigung des Handys gegen die Senkrechte): bei
    45° liegt die Figur exakt flach zum Betrachter. Die Engine (8th Wall,
-   xr-tracking.js) liefert diese Lösung manchmal stabil; der PoseStabilizer
-   folgt der Quelle und kann sie weder erzeugen noch halten (zwei ferne
-   Messungen → Neuaufsetzen, s. poseStabilizer.js). Belege + Rechnung:
-   docs/8thwall-migration.md Abschnitt 9.
+   xr-tracking.js) liefert diese Lösung manchmal stabil; der Tracker folgt der
+   Quelle und kann sie nicht von sich aus korrigieren.
 
    PRINZIP: Beide Lösungen sind eine Involution — aus der Rohpose T lässt sich
    die Spiegel-Kandidatin T' exakt berechnen (Normale n an der Sichtlinie u
    gespiegelt = Drehung um n×u um 2θ, Position bleibt) und aus T' wieder T.
    Gewählt wird die Kandidatin, deren Kartennormale im ERDFRAME stärker nach
    oben zeigt. Dafür zählt nur der z-Anteil der Normale — der hängt allein an
-   beta/gamma (Neigung), nicht an alpha (Kompass): der iOS-Alpha-Offset und
-   das frühere Delta-Dead-Band sind irrelevant. Hysterese über
+   beta/gamma (Neigung), nicht an alpha (Kompass): der iOS-Alpha-Offset ist
+   irrelevant. Hysterese über
    STAB.arbiterMargin: nahe der Frontalsicht sind beide Kandidaten praktisch
    gleich, dort wird nicht umgeschaltet (kein Flattern, kein sichtbarer Sprung).
 
-   REFERENZ „OBEN" (2026-10-28, Build 113 — Michael: „gibt es eine Taktik ohne
-   Gyro?"): Der Vergleich braucht nur ein Quaternion, das den Kamera-Frame in
+   REFERENZ „OBEN" (2026-10-28): Der Vergleich braucht nur ein Quaternion, das den Kamera-Frame in
    einen Frame mit +Z = oben dreht. Zwei Quellen:
    • Gyro-Lage (GyroFusion.getOrientation(), Erd-oben) — wo sie ohne Abfrage da
      ist (Android). Grenze: Karten, die von UNTEN betrachtet werden.
@@ -31,13 +28,12 @@
      Normale an der Sichtlinie gespiegelt — bei Karte auf dem Tisch oder in der
      Hand, Handy von oben/schräg darauf, zeigt die WAHRE Normale im Kamera-Frame
      nach Bildschirm-oben (n.y > 0), die Spiegel-Lösung nach unten (n.y < 0;
-     genau das Fehlerbild „Kopf unter den Füßen"). Nachgerechnet mit der Szene
-     aus tests/poseArbiter.test.mjs, Kipp 15°–75°, auch seitlich versetzt:
-     Spiegel wird exakt zurückgedreht, wahre Pose bleibt. Grenze: eine
+     genau das Fehlerbild „Kopf unter den Füßen"). Nachgerechnet für Kipp 15°–75°, auch
+     seitlich versetzt: Spiegel wird exakt zurückgedreht, wahre Pose bleibt. Grenze: eine
      SENKRECHTE Karte (Wand), von OBEN betrachtet, hat n.y < 0 und würde gekippt
      — für die 63×88-mm-Karte in Hand/Tisch irrelevant. Keine Permission nötig,
-     deshalb seit Build 113 die Grundlage auf allen Geräten (keine iOS-
-     Bewegungsabfrage mehr); die Gyro-Lage gewinnt, wo sie frei vorliegt.
+     deshalb die Grundlage auf allen Geräten (keine iOS-Bewegungsabfrage);
+     die Gyro-Lage gewinnt, wo sie frei vorliegt.
    Reine Mathematik, kein Zustand, kein DOM.
    ============================================================================= */
 import * as THREE from "../vendor/three/three.module.js";

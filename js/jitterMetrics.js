@@ -1,14 +1,12 @@
 /* =============================================================================
-   DETAR — Kennzahlen für ?stats (Handheld-Analyse, 2026-09-25,
-   docs/handheld-jitter-analyse.md Abschnitt b). Reine Rechnung auf einem
+   DETAR — Kennzahlen für ?stats (2026-09-25). Reine Rechnung auf einem
    Fenster von Tick-Proben, kein DOM, kein three.js — auch in Node prüfbar.
 
    Trennt Tracking-Rauschen von Handbewegung über die ZWEITE Differenz
    (p[k] − 2·p[k−1] + p[k−2]) / √6: glatte Bewegung fällt fast heraus, weißes
    Rauschen bleibt (für weißes Rauschen σ gilt E[a²] = 6σ²). Roh UND stab
    werden nur zu den Zeitpunkten neuer Vision-Messungen abgetastet — damit
-   sind beide vergleichbar (bis Build 61 zählte „Jitter roh" die Nullen der
-   Frames ohne neue Messung mit).
+   sind beide vergleichbar (Frames ohne neue Messung zählen nicht).
 
    Probe (ein Render-Tick, nur bei sichtbarer, getrackter Figur):
      t   ms · n neue Messung · m BEWEGT-Modus

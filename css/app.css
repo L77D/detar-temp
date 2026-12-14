@@ -15,7 +15,7 @@
   font-display: block;
 }
 /* Silkscreen (OFL) — Ersatz für FS Pixel Sans Unicode aus dem Mockup
-   (kommerzielle Lizenz). Entscheidung Michael 2026-09-03. Silkscreen läuft
+   (kommerzielle Lizenz). Entscheidung 2026-09-03. Silkscreen läuft
    rund 1,6× breiter als FS Pixel Sans, deshalb sind die Support-Größen unten
    auf die Kastenbreiten des Mockups zurückgerechnet (48 → 22 px, 36 → 20 px). */
 @font-face {
@@ -79,7 +79,7 @@ html, body {
 .px-reiter--link    { filter: url(#px-23b6f5-5); }
 .px-title           { filter: url(#px-171717-10); }
 .px-back            { filter: url(#px-000000-8); }
-/* Splash (Build 119, Figma new_landing: Textkonturen OUTSIDE/MITER) */
+/* Splash (Figma new_landing: Textkonturen OUTSIDE/MITER) */
 .px-kicker          { filter: url(#px-3aa1cd-5); }   /* „Du scannst"/„bei": Kontur 5 in Grundblau, deckt das Raster ab */
 .px-beruf           { filter: url(#px-171717-6); }   /* Berufsname: Kontur 6,47 */
 .px-avatar          { filter: url(#px-ffffff-4); }   /* „AR-Avatar": blau mit weißer Kontur 4 */
@@ -157,7 +157,7 @@ html, body {
   margin: 8px 0 0 21px;
   transform: rotate(var(--d-icon-tilt));
   transform-origin: center;
-  /* Schlagschatten entfernt (Michael 2026-09-07) */
+  /* Schlagschatten entfernt (Entscheidung 2026-09-07) */
 }
 .support-icon img {
   display: block;
@@ -223,13 +223,11 @@ body.launched.scanning #scanFrame { display: block; }
 #scanFrame .c-bl { left: 0;  bottom: 0; }
 
 /* ============================================================================
-   KARTE VERLOREN — Support-Zeile (mock 05). Seit Build 99 (Michael 2026-10-12)
-   erst nach CHOREO.trackingLostMs, zusammen mit dem Suchrahmen. Lage seit
-   Build 102 (Michael 2026-10-13): OBEN mit Abstand zum Rand (+ Notch über
+   KARTE VERLOREN — Support-Zeile (mock 05). Erscheint erst nach CHOREO.trackingLostMs,
+   zusammen mit dem Suchrahmen. Lage (Entscheidung 2026-10-13): OBEN mit Abstand zum Rand (+ Notch über
    safe-area), über den weißen Ecken — Rahmen-Oberkante = 40 % − 147,5 px,
    der Hinweis ist ~90 px hoch (Icon 8 + 78 px) → passt ab 667 px Höhe
    (iPhone SE: Oberkante Rahmen 119 px, Hinweis endet bei 110 px).
-   Bis Build 98 top 47 % (im Rahmen), Build 99–101 unter dem Rahmen.
    Das Menü bleibt unten stehen (eingefroren).
    ============================================================================ */
 #lostHint {
@@ -243,7 +241,7 @@ body.launched.scanning #scanFrame { display: block; }
   pointer-events: none;
 }
 #lostHint.show { display: block; animation: d-fade-in 300ms ease-out; }
-/* Fade-in nach einem Verlust (Build 103, Michael 2026-10-13): Hinweis (oben)
+/* Fade-in nach einem Verlust (Entscheidung 2026-10-13): Hinweis (oben)
    und Suchrahmen blenden in 300 ms ein — der Suchrahmen beim Start der
    Experience nicht (dort fehlt body.wieder-suchen). Die Animation startet,
    sobald das Element von display:none auf sichtbar wechselt. */
@@ -253,9 +251,9 @@ body.wieder-suchen #scanFrame { animation: d-fade-in 300ms ease-out; }
 #lostHint .support-icon { margin-left: 20px; }
 
 /* ============================================================================
-   SPLASH — Vollbild-Startscreen. Build 119 (Michael 2026-12-04) nach Figma
+   SPLASH — Vollbild-Startscreen. Entscheidung 2026-12-04, nach Figma
    „DETAR" Frame new_landing (1016:744, 402 px breit): Blau mit gelbem,
-   driftendem Punktraster (bleibt, Michael), Kopfzeile DET-Logo weiß +
+   driftendem Punktraster (bleibt), Kopfzeile DET-Logo weiß +
    „AR-Avatar", „Du scannst" / Berufsname gelb / „bei", Firmenlogo auf weißem
    Band über die ganze Breite (192 hoch), Knopf „Starten" magenta.
    Abstände aus dem Frame (y relativ zur Statusleiste 62): Kopf 26, Mitte
@@ -349,9 +347,9 @@ body.launched .splash { display: none; }
   padding: 24px 40px;
   flex: 0 0 auto;
 }
-/* Logo auf 60 % der bisherigen Darstellung (Build 121, Michael 2026-12-04):
+/* Logo auf 60 % der bisherigen Darstellung (Entscheidung 2026-12-04):
    beide Grenzen auf 60 % der Innenfläche (322 × 144) → jedes Logo, ob durch
-   Breite oder Höhe begrenzt, erscheint mit 60 % seiner Größe aus Build 120
+   Breite oder Höhe begrenzt, erscheint mit 60 % seiner vorherigen Größe
    (Siemens 400 × 72: 322 → 193 px breit) */
 .company-box > img { display: block; max-width: 60%; max-height: 60%; }
 /* Firmenname als Text, wenn die Karte kein Logo mitbringt (Figma-Platzhalter
@@ -364,7 +362,7 @@ body.launched .splash { display: none; }
   text-wrap: balance;
 }
 .company-box > img[hidden], .company-text[hidden] { display: none; }
-/* Schule (?k=<nr>, Build 116) und Public (?k=<nr>P, seit Build 75; bis Build 74 ?public): kein „bei",
+/* Schule (?k=<nr>) und Public (?k=<nr>P): kein „bei",
    kein Logo/Firmenname — Platz bleibt vorerst leer, der Public-Splash wird noch gestaltet.
    body.public trägt nur die Public-Fassung, body.ohne-firma beide. */
 body.ohne-firma #companyKicker, body.ohne-firma .company-box,
@@ -417,9 +415,9 @@ body.public #companyKicker, body.public .company-box { display: none; }
   letter-spacing: 0.86px;   /* Figma 2 % */
   padding: 6px 0 0;
 }
-/* Start-Knopf (Build 119, Figma new_landing): magenta; Rand und
-   Schattenblock wie .d-btn. Build 120 (Michael 2026-12-04): Schrift weiß mit
-   schwarzer Kontur 4 (vorher reines Gelb ohne Halo) */
+/* Start-Knopf (Figma new_landing): magenta; Rand und
+   Schattenblock wie .d-btn. Schrift weiß mit schwarzer Kontur 4
+   (Entscheidung 2026-12-04) */
 .d-btn--start { background: #ff0062; }
 .d-btn--start > span { color: #fff; filter: url(#px-000000-4); }
 
@@ -502,7 +500,7 @@ body.public #companyKicker, body.public .company-box { display: none; }
 body.camera-denied #permScreen { display: flex; }
 /* Vorabprüfung (2026-09-09): gleicher Baukasten, eigener Schalter */
 body.preflight-blocked #preflightScreen { display: flex; }
-/* Auffang-Seite (Build 74): ohne ?k keine Karte — derselbe Baukasten */
+/* Auffang-Seite: ohne ?k keine Karte — derselbe Baukasten */
 body.keine-karte #auffangScreen { display: flex; }
 .perm-title {
   font-family: var(--d-font);
@@ -543,9 +541,9 @@ body.keine-karte #auffangScreen { display: flex; }
 }
 
 /* ============================================================================
-   FEINSCHLIFF (2026-09-04, seit Build 22 live): Raster-Drift, Laola-Welle,
-   Icon-Sprung. (Silkscreen-Laufweite −12 % und Kasten-Innenabstände stehen
-   seit Build 61 direkt in den jeweiligen Regeln, nicht mehr als Override.)
+   FEINSCHLIFF (2026-09-04): Raster-Drift, Laola-Welle, Icon-Sprung.
+   (Silkscreen-Laufweite −12 % und Kasten-Innenabstände stehen direkt in den
+   jeweiligen Regeln.)
    ============================================================================ */
 /* Splash-Raster wandert langsam nach rechts oben (eine Kachel je Umlauf → nahtlos) */
 @keyframes d-dots-drift {

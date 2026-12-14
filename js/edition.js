@@ -1,30 +1,27 @@
 /* =============================================================================
    DETAR — Fassung (Edition) der Karte: Schule, Business oder Public.
 
-   Michael 2026-12-04 (Build 116): drei Fassungen für drei Zielgruppen, jede
+   Entscheidung 2026-12-04: drei Fassungen für drei Zielgruppen, jede
    mit eigenem Kartenbild. Der Unterschied steckt im QR-Code, ein Kartenordner:
      ?k=001    Schule    ("schule") — Firmentexte, aber OHNE Link-Frage und
                          ohne Logo/Firmenname im Splash
      ?k=001B   Business  ("firma")  — Logo/Firmenname im Splash, Link zur
-                         Ausbildungsseite im Dialog (bis Build 115 der Standard
-                         ohne Suffix, Michael 2026-09-09)
-     ?k=001P   Public    ("public") — neutral, ohne Firmenbezug (seit Build 75;
-                         bis Build 74 das Flag ?public)
+                         Ausbildungsseite im Dialog
+     ?k=001P   Public    ("public") — neutral, ohne Firmenbezug
 
    prepareCard() liefert eine KOPIE der Karte für die gewählte Fassung:
    • Fragen mit `branded: true` (heute: die Link-Frage) gibt es nur in der
      Business-Fassung. Sonst fliegen sie raus — samt ihrer Ids in `initial`
      und in allen `unlocks`, damit kein NEU-Punkt auf einer Frage hängt, die es
      nicht gibt.
-   • Public-Texte (2026-10-08, Michael: „ganzer Text doppelt"): Jedes Textfeld
+   • Public-Texte (Entscheidung 2026-10-08: „ganzer Text doppelt"): Jedes Textfeld
      darf eine zweite, neutrale Fassung tragen — Feldname + `Public`:
        greeting.textPublic · questions[].labelPublic / textPublic ·
        asks[].promptPublic · asks[].options[].labelPublic / replyPublic ·
        reentry.rules[].textPublic
      Im Public-Modus gilt die Public-Fassung, sonst (Schule, Business) das
      Original. Pflicht ist sie für jeden Text, der `{firma}` enthält — in der
-     Public-Fassung wird der Betrieb nie genannt (Regelwerk
-     docs/dialog-regelwerk.md, geprüft von tools/kartenpruefung.html).
+     Public-Fassung wird der Betrieb nie genannt (Dialog-Regelwerk).
    • `{firma}` wird in Schul- und Business-Fassung durch `card.company`
      ersetzt. Steht es im Public-Modus trotzdem noch in einem Text
      (Public-Fassung vergessen), greift als Notnagel `card.companyNeutral`

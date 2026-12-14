@@ -1,7 +1,6 @@
 /* =============================================================================
    DETAR — SpeechBubble: Canvas-Textur mit Stroke-Outline, Typewriter,
-   Billboard. Port aus dem Lokal-Prototyp (Stand 2026-07-06) mit allen
-   Änderungen: Text UNTEN verankert + horizontal zentriert, Billboard
+   Billboard. Text UNTEN verankert + horizontal zentriert, Billboard
    rechnet Roll/Pitch der Figur komplett raus (Welt-Ausrichtung exakt).
 
    DIALOGSYSTEM (2026-09-03): Der Text wird NICHT mehr still bei maxLines
@@ -12,9 +11,7 @@
    <welle> und <zittern> werden geparst, aber nicht bewegt (Canvas-Entscheidung
    03.09.2026: kein Neuzeichnen pro Frame für Dauer-Effekte).
 
-   KOORDINATEN-ANPASSUNG (MindAR): Im Zapworks/Prototyp-Setup war die Karte
-   der Welt-Ursprung (Y = hoch). Unter MindAR bewegt sich der Karten-Anchor
-   im Kamera-Raum — "aufrecht" und "Yaw" sind deshalb im KARTEN-Frame
+   KOORDINATEN: Der Karten-Anchor bewegt sich im Kamera-Raum — "aufrecht" und "Yaw" sind deshalb im KARTEN-Frame
    (frame.worldRoot) definiert, nicht in Weltkoordinaten. Alle Kamera-Posen
    werden über frame.getCamLocal() in diesen Frame transformiert.
    ============================================================================= */
@@ -306,7 +303,7 @@ export class SpeechBubble {
     const prevChars = this.revealedChars;
     this.revealedChars = Math.min(this.totalChars, this.revealedChars + steps);
     for (let i = prevChars; i < this.revealedChars; i++) this.revealAt[i] = now;
-    // Tippen ist lautlos (2026-10-14, Michael): den Anfangston der Antwort
+    // Tippen ist lautlos (Entscheidung 2026-10-14): den Anfangston der Antwort
     // spielt cardController.say() — die Animalese-Stimme ist raus.
     this.renderCanvas();
     if (this.revealedChars >= this.totalChars) {
@@ -316,14 +313,14 @@ export class SpeechBubble {
   }
   faceCamera(dt) {
     const obj = this.element;
-    // Kamera + Bubble in den KARTEN-Frame transformieren (MindAR-Anpassung)
+    // Kamera + Bubble in den KARTEN-Frame transformieren
     const camL = this.frame.getCamLocal(_v1);
     if (!camL) return; // NaN-Schutz: kaputter Frame → Ausrichtung halten
     obj.getWorldPosition(_v2);
     const objL = this.frame.toLocal(_v2);
     const dx = camL.x - objL.x, dy = camL.y - objL.y, dz = camL.z - objL.z;
     const worldYaw = Math.atan2(dx, dz);
-    // Neigung zur Kamera (Build 104, 2026-10-13, Michael: Blase soll auch
+    // Neigung zur Kamera (2026-10-13: Blase soll auch
     // billboarden, nicht nur um die Hochachse drehen — schräg von oben war der
     // Text gestaucht). Oben bleibt die Kartennormale; begrenzt auf
     // CHOREO.bubblePitchMax, weil „oben" direkt von oben entartet (Blase schlüge).

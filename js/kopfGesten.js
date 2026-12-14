@@ -1,5 +1,5 @@
 /* =============================================================================
-   DETAR — Kopfgesten (Rig V2, Build 114; aus dem Rig-Viewer, E22, E23):
+   DETAR — Kopfgesten (Rig V2):
    kurzes Nicken (`ja`), Kopf leicht gehoben (`stolz`, gehalten solange der
    Ausdruck gilt), Kopfschütteln (ohne Tag). Die Gesten addieren sich NACH
    IdleWander auf HeadPivot (Drehen) und HeadNod (Nicken); die Summe wird auf

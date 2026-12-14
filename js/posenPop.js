@@ -1,4 +1,4 @@
-/* DETAR — PosenPop: Pop beim Posenwechsel (Rig-Viewer E38, Fassung 20/21; 2026-12-04, Michael).
+/* DETAR — PosenPop: Pop beim Posenwechsel (2026-12-04).
    Wechselt der sichtbare Körper, ploppt die Figur kurz (Squash & Stretch): im ersten Frame gestaucht,
    dann gestreckt, ein kleiner Rückfederer, Ruhe — in Summe höchstens 300 ms (CHOREO.posenPopMs).
    Skaliert BodyPivot (liegt an den Füßen, die bleiben stehen); Kopf und Gesicht hängen darunter und

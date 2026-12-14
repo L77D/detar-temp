@@ -5,7 +5,6 @@
 
    Icon-Frames (assets/ui/icon-handy, 80×126 px Pixelgrafik):
      neutral · blink · left · right · mouth-open
-     (mouth-shut gab es bis Build 110 als Datei, wurde aber in keiner Folge gezeigt)
    Zustände (Zuordnung abgeleitet, kein Mockup für die Bewegung):
      "suchen"   — Mund offen (mock_01), schaut abwechselnd links/rechts
      "gefunden" — lächelt (mock_02), blinzelt ab und zu
@@ -21,7 +20,6 @@ const FRAMES = ["neutral", "blink", "left", "right", "mouth-open"];
 const _cache = new Map();
 function preloadFrames() {
   if (_cache.size) return;
-  // (tools/build-lokal-prototyp.py patcht die Zeile `im.src = …` — Wortlaut halten)
   for (const f of FRAMES) { const im = new Image(); im.src = ICON_DIR + f + ".png"; _cache.set(f, im); }
 }
 
@@ -36,7 +34,7 @@ export class IconHandy {
     this.timer = null;
     this.setMode(mode);
   }
-  frame(name) { this.img.src = ICON_DIR + name + ".png"; } // (Patch-Anker build-lokal-prototyp.py)
+  frame(name) { this.img.src = ICON_DIR + name + ".png"; }
   stop() { if (this.timer !== null) { clearTimeout(this.timer); this.timer = null; } }
   setMode(mode) {
     this.stop();

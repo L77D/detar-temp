@@ -1,13 +1,12 @@
 /* =============================================================================
    DETAR — IdleWander: Watscheln, Atem-Bop, Umschauen, Kamera-Blick,
    FACE_CAM-Threshold-Billboard, Antwort-Modus "attending".
-   Port aus dem Lokal-Prototyp (Stand 2026-07-06) mit dem UMGEBAUTEN Walk
-   (Ziel-Punkt statt Zufalls-Heading, weiche Eindrehung, Rückwärts-Watscheln,
-   Ankunft beendet den Walk) und fps-normalisiertem faceCamLerp.
+   Walk mit Ziel-Punkt (weiche Eindrehung, Rückwärts-Watscheln, Ankunft
+   beendet den Walk), fps-normalisiertes faceCamLerp.
 
-   KOORDINATEN (MindAR): FigureRoot hängt unter frame.worldRoot (Karten-Frame,
+   KOORDINATEN: FigureRoot hängt unter frame.worldRoot (Karten-Frame,
    Y = hoch von der Karte weg). element.position/rotation sind LOKAL in diesem
-   Frame — identisch zur Prototyp-Semantik. Nur die Kamera muss per
+   Frame. Nur die Kamera muss per
    frame.getCamLocal() in den Karten-Frame transformiert werden.
    ACHSEN: Bop = BodyPivot.scale.y · Laufen = position.x/z · Heading =
    rotation.y · Roll = rotation.z · Nick = HeadNod.rotation.x. NIE rotation.x
@@ -21,8 +20,7 @@ import { kopfGrenzen } from "./figurVorlage.js";
 const _camL = new THREE.Vector3();
 const _headW = new THREE.Vector3();
 
-/* Lauffeld als halbe Breite/Tiefe für den Fuß-Mittelpunkt (2026-10-14,
-   Michael, Build 108): die ganze Figur bleibt auf der Karte. Abstand zum
+/* Lauffeld als halbe Breite/Tiefe für den Fuß-Mittelpunkt (2026-10-14): die ganze Figur bleibt auf der Karte. Abstand zum
    Rand = Fußhalbbreite (Rig-Daten der Figur: fussbreite × Leinwand, × Ruhe-Scale
    der FigureRoot — folgt also SCENE.figureScale), in beiden Achsen abgezogen,
    weil die Figur sich dreht. Auch debugOverlay.js. */
@@ -59,9 +57,8 @@ export class IdleWander {
     this.walkTarget = null;
     this.attending = false;
     this.lively = false;
-    // Rig V2 (Build 114, aus dem Rig-Viewer): Umschauen mit den Augen voraus
-    // (E29, this.blick setzt experience.js), organisches Umorientieren zur
-    // Kamera (E30, this.plan). Der Legacy-Zweig (Format 2) ist seit Build 125 raus.
+    // Umschauen mit den Augen voraus (this.blick setzt experience.js),
+    // organisches Umorientieren zur Kamera (this.plan).
     this.blick = null;
     this.plan = { follow: false, hold: 0, glance: false };
     this.releaseT = 0;
@@ -79,7 +76,7 @@ export class IdleWander {
       this.pickNextState(true);
     }
   }
-  /* Umorientieren zur Kamera. Rig V2 (E30): jedes Mal neu gewürfelt, was der
+  /* Umorientieren zur Kamera. Rig V2: jedes Mal neu gewürfelt, was der
      Kopf dabei tut — folgt er der Kamera (Kopf führt, Körper holt nach), wie
      lange bleibt er danach bei ihr, schaut er danach kurz zur Seite. Beim
      Sprechen (attending) folgt der Kopf immer. */
@@ -94,7 +91,7 @@ export class IdleWander {
   /* Lebendig-Phase im Antwort-Modus (CardController.scheduleLively,
      2026-10-14): Umschauen am Platz, nie Gehen (die Blase hängt an der
      Figur). Wirkt nur, solange attending gilt. Gewichtsverlagerung (Kippen +
-     stärkerer Atem) 2026-10-15 auf Michaels Wunsch wieder raus (Build 109). */
+     stärkerer Atem) 2026-10-15 auf Entscheidung wieder raus. */
   setLively(value) {
     this.lively = value;
     if (!value && this.state === "look_around") {
@@ -277,7 +274,7 @@ export class IdleWander {
       }
     }
   }
-  /* Nach dem Wegschauen löst sich der Kopf langsam statt abrupt (E30, nur Rig V2). */
+  /* Nach dem Wegschauen löst sich der Kopf langsam statt abrupt. */
   headRate() { return this.releaseT > 0 ? this.P.headReleaseRate : 6; }
   fadeRoll(dt, target) {
     this.rollSmooth = THREE.MathUtils.lerp(this.rollSmooth, target, Math.min(1, dt * 8));
@@ -302,7 +299,7 @@ export class IdleWander {
     const dz = camL.z - headL.z;
     const horiz = Math.sqrt(dx * dx + dz * dz) || 1e-4;
     const pitch = Math.atan2(Math.max(0, dy), horiz);
-    // VORZEICHEN wie im Lokal-Prototyp (three.js-Frame): Aufblick = Kopf
+    // VORZEICHEN (three.js-Frame): Aufblick = Kopf
     // lehnt nach hinten = NEGATIV auf HeadNod.rotation.x.
     return this.headBaseRotX - THREE.MathUtils.clamp(pitch, 0, kopfGrenzen(this.nodes.rig).pitch);
   }
