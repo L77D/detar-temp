@@ -49,7 +49,7 @@ export class CardController {
     this.speaking = false;
     this.phase = "waiting";    // waiting → attract → intro → live → resting
     this.redenZwei = true;     // Rig V2: Körpervariante reden2 im Wechsel (E33), beginnt mit reden
-    this.setPose("idle");
+    this.setPose("neutral");
   }
 
   /* Replay (Dev-Panel): kompletter Reset + erneuter „Scan". */
@@ -64,7 +64,7 @@ export class CardController {
     this.face.reset?.();
     this.engine.reset();
     this.menu.reset();
-    this.setPose("idle");
+    this.setPose("neutral");
     this.nodes.FigureRoot.position.copy(this.nodes.FIGURE_HOME.pos);
     this.nodes.FigureRoot.scale.copy(this.nodes.FIGURE_HOME.scale);
     this.wander.reset();
@@ -329,9 +329,8 @@ export class CardController {
   /* ---- Posen / Lesezeit ---------------------------------------------------- */
   setPose(pose) {
     // Körper je Pose aus der Karte (nodes.bodies, rig.js); unbekannt → neutral
-    // (Rig V2) bzw. idle (Figuren im Format 2)
     const bodies = this.nodes.bodies;
-    const name = pose in bodies ? pose : ("neutral" in bodies ? "neutral" : "idle");
+    const name = pose in bodies ? pose : "neutral";
     // Pop nur, wenn wirklich ein anderer Körper erscheint (Build 116, E38); reden ↔ reden2 schwächer
     const vorher = this.sichtbarerKoerper, rede = (n) => n === "reden" || n === "reden2";
     if (vorher !== undefined && bodies[name] !== bodies[vorher]) this.pop?.start(rede(name) && rede(vorher) ? CHOREO.posenPopRedenFaktor : 1);
@@ -340,8 +339,7 @@ export class CardController {
   }
   /* Der Dialog-Tag steuert Pose UND Ausdruck (Rig V2, Build 114, E5): Körper
      über die Ersatzkette (config.js → poseFor, auf den geladenen Körpern),
-     Brauen/Mund/Blick/Kopfgeste über das Gesicht (js/gesicht.js). Figuren im
-     Format 2 haben kein setAusdruck — dort bleibt es bei der Pose. Bei
+     Brauen/Mund/Blick/Kopfgeste über das Gesicht (js/gesicht.js). Bei
      `reden` wechselt der Körper zwischen reden und reden2 (Variante, E33). */
   setAusdruck(tag) {
     const bodies = this.nodes.bodies;
@@ -355,7 +353,7 @@ export class CardController {
   }
   /* Ruhe: Grundpose und neutraler Ausdruck. */
   ruhePose() {
-    this.setPose("idle");
+    this.setPose("neutral");
     this.face.setAusdruck?.("neutral");
   }
   /* Lesezeit nach dem Typewriter: Blase weg, Pose zurück auf idle — das Menü

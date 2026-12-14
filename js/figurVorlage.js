@@ -7,8 +7,7 @@
    Alle Positionen in Pixeln der gemeinsamen Leinwand (576 × 864, Ursprung oben
    links). FIGUR_VORLAGE = Maße der Master-Figur (E25) — eine Figur gibt in
    karten/<id>/figur/figur.json → "rig" nur an, was davon abweicht (E6).
-   Karten im Format 2 (ganze Ebenen 1024 × 1536, drei Körper, drei Gesichter)
-   laufen unverändert über den Legacy-Aufbau in rig.js und lesen hier nichts.
+   (Der Legacy-Aufbau für Format 2 ist seit Build 125 raus.)
    ============================================================================= */
 
 export const FIGUR_VORLAGE = {
@@ -59,12 +58,12 @@ export function rigDaten(figurRig) {
   return rig;
 }
 
-/* Kopf-Grenzwinkel in Bogenmaß; ohne Rig-Daten (Legacy) gelten die globalen
-   Werte aus IDLE (headLookMax / headPitchMax). */
-export function kopfGrenzen(rig, IDLE) {
-  const g = rig && rig.kopfGrenzen;
+/* Kopf-Grenzwinkel in Bogenmaß (Rig-Daten; fehlt ein Wert, gilt die Vorlage). */
+export function kopfGrenzen(rig) {
+  const g = (rig && rig.kopfGrenzen) || {};
+  const v = FIGUR_VORLAGE.kopfGrenzen;
   return {
-    yaw: g && Number.isFinite(g.drehen) ? (g.drehen * Math.PI) / 180 : IDLE.headLookMax,
-    pitch: g && Number.isFinite(g.nicken) ? (g.nicken * Math.PI) / 180 : IDLE.headPitchMax,
+    yaw: ((Number.isFinite(g.drehen) ? g.drehen : v.drehen) * Math.PI) / 180,
+    pitch: ((Number.isFinite(g.nicken) ? g.nicken : v.nicken) * Math.PI) / 180,
   };
 }

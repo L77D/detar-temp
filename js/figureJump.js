@@ -3,7 +3,7 @@
    Tap auf die Figur. Bis Build 86 Teil von main.js (buildExperience), seit
    Refactoring Stufe 3b eigenes Modul. Während des Sprungs pausiert das
    Wandern (wander.setBusy) und das Gesicht bleibt auf „talk" gehalten — sonst
-   überschreibt der nächste Tick des FaceAnimators den Ausdruck; am Ende steht
+   überschreibt der nächste Tick des Gesichts (gesicht.js) den Ausdruck; am Ende steht
    die Figur wieder auf FIGURE_HOME. Dauer/Höhe: CHOREO.jumpDurationSec,
    CHOREO.jumpHeight. Ein laufender Sprung wird nicht neu gestartet (active).
    ============================================================================= */

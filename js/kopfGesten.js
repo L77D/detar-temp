@@ -5,7 +5,7 @@
    IdleWander auf HeadPivot (Drehen) und HeadNod (Nicken); die Summe wird auf
    die Kopf-Grenzwinkel der Figur begrenzt.
    ============================================================================= */
-import { FACE, IDLE } from "./config.js";
+import { FACE } from "./config.js";
 import { kopfGrenzen } from "./figurVorlage.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -39,7 +39,7 @@ export class KopfGesten {
     this.heben += (this.hebenZiel - this.heben) * Math.min(1, dt * 8);
     pitch -= FACE.liftAmp * this.heben; // Aufblick = negativ auf HeadNod.rotation.x
     if (yaw === 0 && pitch === 0) return;
-    const G = kopfGrenzen(this.nodes.rig, IDLE), n = this.nodes;
+    const G = kopfGrenzen(this.nodes.rig), n = this.nodes;
     n.HeadPivot.rotation.y = clamp(n.HeadPivot.rotation.y + yaw, -G.yaw, G.yaw);
     n.HeadNod.rotation.x = clamp(n.HeadNod.rotation.x + pitch, -G.pitch, G.pitch);
   }

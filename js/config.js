@@ -49,8 +49,8 @@ export const TYPO = {
   pageLabel: false,         // Seitenzähler „1/3" in der Blase (Michael 2026-09-07: aus; Seiten + Weiter bleiben)
 };
 
-// Dialog-Tag → Ersatzkörper für Figuren mit nur drei Körpern (Format 2, Karte
-// 000 und Demo: idle/affirm/think). Seit Build 114 (Rig V2, E26/E33) mit den
+// Dialog-Tag → Ersatzkörper für Figuren mit nur drei Körpern (Demo-Karte:
+// neutral/affirm/think; bis Build 124 die Legacy-Figuren idle/affirm/think). Seit Build 114 (Rig V2, E26/E33) mit den
 // zehn kurzen Tags; die alten Tag-Namen aus dialog.json übersetzt tagName()
 // (js/ausdruck.js: erklaeren/zweihaendig → reden, bestaetigen → ja,
 // schulterzucken → zucken, erschoepft → muede) — die Zuordnung ist dieselbe wie
@@ -62,17 +62,17 @@ export const POSES = {
 };
 // `posen` = Posenliste der Figur. Ersatzkette: Pose mit genau dem Tag-Namen
 // (auch eine Sonderpose der Karte) → kurzer Tag (Rig V2: eigener Körper je Tag)
-// → Ersatz aus POSES (drei Körper) → neutral (Rig V2; `muede` hat keinen
-// eigenen Körper) → idle.
+// → Ersatz aus POSES (drei Körper) → neutral (`muede` hat keinen eigenen
+// Körper; POSES "idle" fällt ebenfalls auf neutral).
 export const poseFor = (tag, posen = {}) => {
   if (tag in posen) return tag;
   const t = tagName(tag);
   if (t in posen) return t;
   if (POSES[t] in posen) return POSES[t];
-  return "neutral" in posen ? "neutral" : "idle";
+  return "neutral";
 };
 
-// FaceAnimator → FACE
+// Gesicht (js/gesicht.js) → FACE
 export const FACE = {
   blinkIntervalMin: 2.0,
   blinkIntervalMax: 5.0,
@@ -94,15 +94,13 @@ export const IDLE = {
   // markerWidth/-Height = Kartenformat 63 × 88 mm. 2026-10-14 (Michael, Build
   // 108): die GANZE Figur bleibt auf der Karte — der Fuß-Mittelpunkt hält
   // eine Fußhalbbreite Abstand zum Rand, in beiden Achsen, weil die Figur
-  // sich dreht (IdleWander.roamHalf). footFraction = Fußbreite als Anteil der
-  // Figuren-Leinwand, gemessen an karten/000/figur/body_idle.webp (Füße 145–622
-  // von 768 px = 0,62; gleiche Leinwand für alle Figuren). Bei figureScale 0.5
-  // ≈ 55 % × 68 % der Karte. Vorher roamFraction 1.1 = Fuß-Mittelpunkt bis
+  // sich dreht (IdleWander.roamHalf). Die Fußbreite steht seit Build 114 in den
+  // Rig-Daten der Figur (figur.json → rig.fussbreite; bis Build 124 hier
+  // footFraction 0,62 für die Legacy-Figuren). Vorher roamFraction 1.1 = Fuß-Mittelpunkt bis
   // 110 % der Karte (Build 97; davor 122 % × 121 %).
-  markerWidth: 0.059, markerHeight: 0.0824, footFraction: 0.62,
+  markerWidth: 0.059, markerHeight: 0.0824,
   bopAmplitude: 0.015, bopFrequency: 0.5,
   walkSpeed: 0.04, walkFrequency: 2.2, walkRollMax: 0.18, stepSquash: 0.05,
-  headLookMax: 0.5, headPitchMax: 0.35,
   bopHoldMin: 1.5, bopHoldMax: 3.5, actionMin: 1.2, actionMax: 2.4,
   cameraFacingThreshold: 45, faceCamLerp: 0.12,
   lookChance: 0.6, walkChance: 0.4,
@@ -195,7 +193,6 @@ export const SCENE = {
                       // zurück). Lauffeld folgt der größeren Figur (idleWander liest FIGURE_HOME).
   blaseHoeher: 0.10,  // 2026-12-04 (Michael, Build 116): Sprechblase um 10 % der Leinwandhöhe
                       // höher (≈ 86 px bei 864), mehr Platz zwischen Blase und Kopf.
-  headNodAxis: 0.25, // Höhe der Kopf-Nick-Achse ÜBER dem HeadPivot (≈ Kopfmitte)
   bgColor: "#9a9a9a", // nur Desktop-Testmodus (Debug-Overlays: NUR per ?debug, kein Key hier)
 };
 

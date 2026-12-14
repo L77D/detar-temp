@@ -24,10 +24,9 @@
 
    FORMAT: daten.json trägt "format" (Nummer des Aufbaus; 3 = Figur im Rig V2:
    "figur" ist der Pfad einer figur.json mit Rig-Daten und zugeschnittenen
-   Ebenen, Build 114; 2 = daten.json + dialog.json mit Figur aus ganzen Ebenen
-   (posen, kopf, gesicht) — läuft unverändert weiter; 1 = alte karte.json bis
-   Build 71, nicht mehr unterstützt — es gab keine gedruckten Karten). Die Engine versteht alle Formate bis
-   KARTEN_FORMAT; ändert sich der Aufbau, Nummer hochzählen und ältere Formate
+   Ebenen, Build 114 — einziges Format seit Build 125; 2 = Figur aus ganzen Ebenen
+   (posen, kopf, gesicht) bis Build 124, die Demo-Karte ist umgezogen; 1 = alte karte.json bis
+   Build 71, nicht mehr unterstützt — es gab keine gedruckten Karten). Ändert sich der Aufbau, Nummer hochzählen und ältere Formate
    hier übersetzen — gedruckte Karten bleiben so lesbar.
 
    Pfade in daten.json (figur, vorschau, companyLogo, designs[].target) gelten
@@ -124,27 +123,23 @@ export async function ladeKarte(params) {
   catch (e) { return { error: "Dialog nicht ladbar: " + ordner + "dialog.json", ids: [] }; }
 
   const format = roh.format ?? 1;
-  if (typeof format !== "number" || format < 2 || format > KARTEN_FORMAT) {
+  // Format 2 (Figur aus ganzen Ebenen) gibt es seit Build 125 nicht mehr — die
+  // Demo-Karte ist auf Rig V2 umgezogen, alle Karten tragen Format 3.
+  if (typeof format !== "number" || format < 3 || format > KARTEN_FORMAT) {
     return { error: "Karte „" + id + "“ hat Format " + format + ", diese Engine liest bis Format " +
       KARTEN_FORMAT + " — Seite neu laden", ids: [] };
   }
   // Relative Pfade gegen den Kartenordner auflösen
   const basis = new URL(ordner, location.href);
   const abs = (p) => (typeof p === "string" && p ? new URL(p, basis).href : p);
-  const mapAbs = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, abs(v)]));
-  let figur;
-  if (typeof roh.figur === "string" && format >= 3) {
-    // Rig V2: "figur" = Pfad der figur.json im Kartenordner
-    let fj;
-    try { fj = await holeJson(ordner + roh.figur); }
-    catch (e) { return { error: "Figur nicht ladbar: " + ordner + roh.figur, ids: [] }; }
-    const f = figurV2(fj, abs(roh.figur));
-    if (f.fehler) return { error: "Karte „" + id + "“: Figur unvollständig (" + f.fehler + ")", ids: [] };
-    figur = f.figur;
-  } else {
-    if (!roh.figur?.posen?.idle) return { error: "Karte „" + id + "“ ohne Figur (figur.posen.idle fehlt)", ids: [] };
-    figur = { ...roh.figur, posen: mapAbs(roh.figur.posen), kopf: abs(roh.figur.kopf), gesicht: mapAbs(roh.figur.gesicht) };
-  }
+  // Rig V2: "figur" = Pfad der figur.json im Kartenordner
+  if (typeof roh.figur !== "string") return { error: "Karte „" + id + "“: \"figur\" muss der Pfad einer figur.json sein", ids: [] };
+  let fj;
+  try { fj = await holeJson(ordner + roh.figur); }
+  catch (e) { return { error: "Figur nicht ladbar: " + ordner + roh.figur, ids: [] }; }
+  const f = figurV2(fj, abs(roh.figur));
+  if (f.fehler) return { error: "Karte „" + id + "“: Figur unvollständig (" + f.fehler + ")", ids: [] };
+  const figur = f.figur;
 
   // Design (Kartenbild fürs Tracking) wählen: ?d=<id> (Test; 2026-12-04;
   // die Langform ?design=<id> ist seit Build 124 raus) oder das
