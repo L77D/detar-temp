@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/2t-s_luminance.png",
+  "metadata": null,
+  "name": "2t-s",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 48,
+    "width": 1488,
+    "height": 1984,
+    "isRotated": false,
+    "originalWidth": 1488,
+    "originalHeight": 2079
+  },
+  "resources": {
+    "originalImage": "2t-s_original.png",
+    "croppedImage": "2t-s_cropped.png",
+    "thumbnailImage": "2t-s_thumbnail.png",
+    "luminanceImage": "2t-s_luminance.png"
+  },
+  "created": 1797583604762,
+  "updated": 1797583604762
+}

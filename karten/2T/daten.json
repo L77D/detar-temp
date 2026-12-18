@@ -1,0 +1,16 @@
+{
+  "format": 3,
+  "id": "2T",
+  "profession": "Bankkaufmann*frau",
+  "company": "LBBW",
+  "companyLogo": "logo.webp",
+  "companyNeutral": "der Betrieb",
+  "idleReturnMs": 16000,
+  "vorschau": "vorschau.jpg",
+  "figur": "figur/figur.json",
+  "designs": [
+    { "id": "2t-s", "fassung": "schule", "name": "Karte 014, Schule (detar.io/2T, Logo und Nummer), Druck v2 2026-12", "target": "targets/2t-s.json", "breiteMm": 63 },
+    { "id": "2t-b", "fassung": "firma", "name": "Karte 014, Business (detar.io/2T/B, Logo, ohne Nummer), Druck v2 2026-12", "target": "targets/2t-b.json", "breiteMm": 63 },
+    { "id": "2t-p", "fassung": "public", "name": "Karte 014, Public (detar.io/2T/P, ohne Logo), Druck v2 2026-12", "target": "targets/2t-p.json", "breiteMm": 63 }
+  ]
+}

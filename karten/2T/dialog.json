@@ -1,0 +1,289 @@
+{
+  "art": "ausbildung",
+  "persona": {
+    "name": "Selin",
+    "jahr": 2,
+    "haltung": "offen und genau, erklärt Geldthemen ohne Fachchinesisch"
+  },
+  "firmenbegriffe": [],
+  "themen": [
+    {
+      "id": "alltag",
+      "label": "Alltag im Job"
+    },
+    {
+      "id": "beruf",
+      "label": "Was der Beruf bringt"
+    },
+    {
+      "id": "wege",
+      "label": "Wie man reinkommt"
+    }
+  ],
+  "initial": [
+    "was",
+    "koennen",
+    "jetzt_tun",
+    "ende"
+  ],
+  "greeting": {
+    "tag": "winken",
+    "text": "Hi, ich bin Selin! Ich mache bei der {firma} meine Ausbildung zur Bankkauffrau. Frag mich <welle>was</welle>.",
+    "textPublic": "Hi, ich bin Selin! Ich mache gerade meine Ausbildung zur Bankkauffrau. Frag mich <welle>was</welle>."
+  },
+  "asks": [
+    {
+      "id": "quiz",
+      "trigger": {
+        "afterAnswers": 3
+      },
+      "tag": "denken",
+      "prompt": "Rate mal: Was davon mache ich NICHT?",
+      "options": [
+        {
+          "label": "Konten eröffnen",
+          "tag": "schulterzucken",
+          "reply": "Doch, das mache ich oft am Service. Was ich nicht mache: Steuerberatung."
+        },
+        {
+          "label": "Steuerberatung",
+          "tag": "bestaetigen",
+          "reply": "Genau. Steuerfragen gehören zu Steuerberater*innen. Ich kümmere mich ums Sparen, Anlegen und um Kredite."
+        },
+        {
+          "label": "Sparprodukte erklären",
+          "tag": "schulterzucken",
+          "reply": "Doch, das gehört zu jeder Beratung. Was ich nicht mache: Steuerberatung."
+        },
+        {
+          "label": "Keine Ahnung",
+          "tag": "schulterzucken",
+          "reply": "Steuerberatung. Das machen Steuerberater*innen, ich berate zu Sparen, Anlegen und Krediten."
+        }
+      ]
+    },
+    {
+      "id": "staerken",
+      "trigger": {
+        "afterAnswers": 4
+      },
+      "tag": "denken",
+      "prompt": "Sag mal, welche dieser Stärken passt am ehesten zu dir?",
+      "options": [
+        {
+          "label": "Zahlenverständnis",
+          "sets": {
+            "staerke": "zahlen"
+          },
+          "tag": "erklaeren",
+          "reply": "Brauche ich, wenn ich Zinsen erkläre. Die Zahl muss stimmen und verständlich rüberkommen."
+        },
+        {
+          "label": "Beratungskompetenz",
+          "sets": {
+            "staerke": "beratung"
+          },
+          "tag": "bestaetigen",
+          "reply": "Ich frage erst, was jemand vorhat, und schlage dann was Passendes vor. Zuhören ist dabei die halbe Miete."
+        },
+        {
+          "label": "Sprachtalent",
+          "sets": {
+            "staerke": "sprache"
+          },
+          "tag": "zeigen",
+          "reply": "Hilft mir, wenn Kund*innen kaum Deutsch sprechen. Dann erkläre ich es zur Not auf Englisch."
+        },
+        {
+          "label": "Keins davon",
+          "sets": {
+            "staerke": "unbekannt"
+          },
+          "tag": "schulterzucken",
+          "reply": "Muss auch nicht alles von Anfang an da sein. Vieles davon übt man in der Ausbildung jeden Tag."
+        }
+      ]
+    },
+    {
+      "id": "fazit",
+      "trigger": {
+        "onExit": true
+      },
+      "tag": "denken",
+      "prompt": "Bevor du gehst, wär das was für dich?",
+      "options": [
+        {
+          "label": "Ja, vielleicht",
+          "unlocks": [
+            "praktikum_wie"
+          ],
+          "tag": "bestaetigen",
+          "reply": "Cool. Vielleicht arbeiten wir ja dann bald in einem Team.",
+          "replyPublic": "Cool. Am besten schaust du dir das mal in einem Praktikum an."
+        },
+        {
+          "label": "Eher nicht",
+          "tag": "bestaetigen",
+          "reply": "Auch ein Ergebnis. Dann weißt du das jetzt, ohne es zweieinhalb Jahre auszuprobieren."
+        },
+        {
+          "label": "Weiß ich nicht",
+          "tag": "schulterzucken",
+          "reply": "Völlig okay. Schau dir noch ein paar andere Berufe an, das sortiert sich mit der Zeit."
+        }
+      ]
+    }
+  ],
+  "reentry": {
+    "rules": [
+      {
+        "ifVisit": 4,
+        "tag": "schulterzucken",
+        "text": "Schon wieder da? Langsam kennst du dich hier besser aus als ich."
+      },
+      {
+        "ifVisit": 3,
+        "tag": "bestaetigen",
+        "text": "Na, noch eine Frage?"
+      },
+      {
+        "tag": "bestaetigen",
+        "text": "Da bist du ja wieder. Frag ruhig."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "was",
+      "thema": "alltag",
+      "label": "Was machst du eigentlich?",
+      "tag": "erklaeren",
+      "text": "Du sparst auf etwas Großes? Ich berate Leute in der Filiale, wie sie ihr Ziel erreichen, mit Sparplan oder Kredit.",
+      "unlocks": [
+        "tag_ablauf",
+        "purpose"
+      ]
+    },
+    {
+      "id": "tag_ablauf",
+      "thema": "alltag",
+      "label": "Wie sieht dein Tag aus?",
+      "tag": "erklaeren",
+      "text": "Morgens eröffne ich Konten und beantworte Fragen am Service. Nachmittags sitze ich bei Beratungen mit am Tisch.",
+      "unlocks": [
+        "anstrengend",
+        "lernort"
+      ]
+    },
+    {
+      "id": "anstrengend",
+      "thema": "alltag",
+      "label": "Was ist die größte Herausforderung?",
+      "tag": "denken",
+      "text": "Bei Geldanlagen und Krediten gibt's viele Regeln. Da muss ich am Ball bleiben und viel nachlesen.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "koennen",
+      "thema": "beruf",
+      "label": "Was muss ich dafür können?",
+      "tag": "erklaeren",
+      "text": "Ich hatte die Mittlere Reife, das reicht bei uns. Du solltest gern mit Leuten reden und gut zuhören können.",
+      "unlocks": [
+        "lernort",
+        "bewerbung"
+      ]
+    },
+    {
+      "id": "lernort",
+      "thema": "beruf",
+      "label": "Wie oft bist du in der Berufsschule?",
+      "tag": "erklaeren",
+      "text": "Ich bin abwechselnd zwei bis vier Wochen in der Berufsschule und dann wieder ein paar Wochen in der Filiale. In der Praxisphase habe ich auch Trainings, online oder vor Ort.",
+      "unlocks": [
+        "danach"
+      ]
+    },
+    {
+      "id": "danach",
+      "thema": "beruf",
+      "label": "Und was kommt nach der Ausbildung?",
+      "tag": "stolz",
+      "text": "Mit Abitur dauert die Ausbildung <gross>2</gross> Jahre, sonst <gross>2,5</gross>. Wer gut abschließt, kann danach bei der {firma} bleiben und eine Weiterbildung anschließen.",
+      "textPublic": "Mit Abitur dauert die Ausbildung <gross>2</gross> Jahre, sonst <gross>2,5</gross>. Danach bleibst du im Betrieb oder bewirbst dich woanders.",
+      "unlocks": [
+        "bewerbung",
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "purpose",
+      "thema": "beruf",
+      "label": "Wem hilft deine Arbeit?",
+      "tag": "stolz",
+      "text": "Mit meiner Beratung klappt für manche die erste eigene Wohnung. Dafür lohnt sich jedes lange Gespräch.",
+      "unlocks": [
+        "anstrengend"
+      ]
+    },
+    {
+      "id": "jetzt_tun",
+      "thema": "wege",
+      "label": "Was kann ich jetzt schon tun?",
+      "tag": "erklaeren",
+      "text": "Rechne mal aus, wie lange du für dein nächstes Handy sparen musst. So rechne ich in der Beratung auch, nur mit größeren Summen.",
+      "unlocks": [
+        "praktikum_wie"
+      ]
+    },
+    {
+      "id": "praktikum_wie",
+      "thema": "wege",
+      "label": "Wie komme ich an ein Praktikum?",
+      "tag": "erklaeren",
+      "text": "Das geht in jeder unserer Filialen, meistens für eine Woche. Bewerben kannst du dich online über unsere Karriereseite.",
+      "textPublic": "Frag direkt in einer Bankfiliale in deiner Nähe. Oft geht das über die Schule oder in den Ferien.",
+      "unlocks": [
+        "praktikum_was",
+        "link"
+      ]
+    },
+    {
+      "id": "praktikum_was",
+      "thema": "wege",
+      "label": "Und was bringt mir das?",
+      "tag": "stolz",
+      "text": "Du sitzt bei echten Kundengesprächen dabei und merkst, ob dir Beratung liegt. Eine feste Ansprechperson hast du auch."
+    },
+    {
+      "id": "bewerbung",
+      "thema": "wege",
+      "label": "Wie bewirbt man sich?",
+      "tag": "zeigen",
+      "text": "Online, über die Karriereseite der {firma}. Dort siehst du auch, in welchen Städten gerade Plätze frei sind.",
+      "textPublic": "Du bewirbst dich direkt bei den Banken, meistens online. Was gebraucht wird, steht in der Ausschreibung.",
+      "unlocks": [
+        "link"
+      ]
+    },
+    {
+      "id": "link",
+      "thema": "wege",
+      "label": "Zeig mir das Praktikum",
+      "tag": "zeigen",
+      "link": true,
+      "branded": true,
+      "url": "https://karriere.lbbw.de/job/Filialstandorte-in-Baden-W%C3%BCrtt-Sch%C3%BClerpraktikum-Bankkaufleute-und-DH-Studierende-BWL-Bank%28mwd%29-70176/923245301/",
+      "text": "Klar, ich mach dir die Praktikumsseite auf. Da steht, wie du bei uns reinschnuppern kannst."
+    },
+    {
+      "id": "ende",
+      "label": "Ich muss weiter",
+      "tag": "winken",
+      "end": true,
+      "text": "Alles klar, mach's gut! Viel Glück bei allem, was du vorhast."
+    }
+  ]
+}

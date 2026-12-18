@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/2t-b_luminance.png",
+  "metadata": null,
+  "name": "2t-b",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 48,
+    "width": 1488,
+    "height": 1984,
+    "isRotated": false,
+    "originalWidth": 1488,
+    "originalHeight": 2079
+  },
+  "resources": {
+    "originalImage": "2t-b_original.png",
+    "croppedImage": "2t-b_cropped.png",
+    "thumbnailImage": "2t-b_thumbnail.png",
+    "luminanceImage": "2t-b_luminance.png"
+  },
+  "created": 1797583605333,
+  "updated": 1797583605333
+}
